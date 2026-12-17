@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,8 +7,8 @@
   <title>لوحة الإدارة | بنك الشهادة السودانية</title>
   <link rel="stylesheet" href="admin-dashboard.css">
 </head>
-
 <body class="admin-page">
+
 <div class="admin-layout">
 
   <aside class="admin-sidebar" id="adminSidebar">
@@ -66,6 +65,7 @@
 
     <div class="admin-content">
 
+      <!-- الرئيسية -->
       <section class="admin-section active" id="overview">
         <div class="welcome-banner">
           <div>
@@ -103,6 +103,7 @@
         </div>
       </section>
 
+      <!-- الطلاب -->
       <section class="admin-section" id="students">
         <div class="section-heading">
           <div><h2>إدارة الطلاب</h2><p>عرض ومتابعة حسابات الطلاب</p></div>
@@ -122,6 +123,7 @@
         </div>
       </section>
 
+      <!-- المشرفون -->
       <section class="admin-section" id="moderators">
         <div class="section-heading">
           <div><h2>إدارة المشرفين</h2><p>إدارة حسابات المشرفين وصلاحياتهم</p></div>
@@ -137,6 +139,7 @@
         </div>
       </section>
 
+      <!-- المواد -->
       <section class="admin-section" id="subjects">
         <div class="section-heading">
           <div><h2>المواد الدراسية</h2><p>إدارة مواد الشهادة السودانية</p></div>
@@ -152,6 +155,7 @@
         </div>
       </section>
 
+      <!-- الأسئلة -->
       <section class="admin-section" id="questions">
         <div class="section-heading">
           <div><h2>بنك الأسئلة</h2><p>إدارة الأسئلة والخيارات والتفسيرات</p></div>
@@ -167,6 +171,7 @@
         </div>
       </section>
 
+      <!-- الامتحانات السابقة -->
       <section class="admin-section" id="previous-exams">
         <div class="section-heading">
           <div><h2>الامتحانات السابقة</h2><p>إدارة امتحانات السنوات السابقة والإجابات</p></div>
@@ -182,6 +187,7 @@
         </div>
       </section>
 
+      <!-- الامتحانات التجريبية -->
       <section class="admin-section" id="mock-exams">
         <div class="section-heading">
           <div><h2>الامتحانات التجريبية</h2><p>إدارة الاختبارات المحددة بزمن</p></div>
@@ -197,6 +203,7 @@
         </div>
       </section>
 
+      <!-- الاشتراكات -->
       <section class="admin-section" id="subscriptions">
         <div class="section-heading">
           <div><h2>إدارة الاشتراكات</h2><p>متابعة الفترات التجريبية والاشتراكات المدفوعة</p></div>
@@ -227,6 +234,7 @@
         <div class="dashboard-note">الفترة التجريبية الافتراضية الحالية هي 3 أيام.</div>
       </section>
 
+      <!-- الإعلانات -->
       <section class="admin-section" id="announcements">
         <div class="section-heading">
           <div><h2>الإعلانات</h2><p>إدارة الإعلانات التي تظهر للطلاب</p></div>
@@ -242,6 +250,7 @@
         </div>
       </section>
 
+      <!-- سجل النشاط -->
       <section class="admin-section" id="audit">
         <div class="section-heading">
           <div><h2>سجل النشاط</h2><p>متابعة العمليات التي تتم داخل لوحة الإدارة</p></div>
@@ -262,10 +271,13 @@
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<!-- نافذة إدارة الطالب -->
+<!-- نافذة الطالب -->
 <div class="admin-modal" id="studentModal" hidden>
   <div class="admin-modal-card">
-    <div class="modal-heading"><h2 id="studentModalTitle">إضافة طالب</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <div class="modal-heading">
+      <h2 id="studentModalTitle">إضافة طالب</h2>
+      <button type="button" class="modal-close" data-close-modal>×</button>
+    </div>
     <form id="studentForm">
       <input type="hidden" id="studentId">
       <label>اسم الطالب</label>
@@ -282,28 +294,41 @@
   </div>
 </div>
 
-<!-- نافذة إضافة مشرف -->
+<!-- نافذة المشرف -->
 <div class="admin-modal" id="moderatorModal" hidden>
   <div class="admin-modal-card">
-    <div class="modal-heading"><h2>إضافة مشرف</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <div class="modal-heading">
+      <h2>إضافة مشرف</h2>
+      <button type="button" class="modal-close" data-close-modal>×</button>
+    </div>
     <form id="moderatorForm">
+      <input type="hidden" id="moderatorId" name="moderatorId">
+
       <label>اسم المشرف</label>
       <input id="moderatorName" type="text" required maxlength="120">
+
       <label>البريد الإلكتروني</label>
       <input id="moderatorEmail" type="email" required>
+
       <label>الصلاحيات</label>
       <div class="permission-list" id="moderatorPermissions">
-        <label><input type="checkbox" value="subjects:view"> عرض المواد</label>
-        <label><input type="checkbox" value="subjects:create"> إضافة المواد</label>
-        <label><input type="checkbox" value="subjects:update"> تعديل المواد</label>
-        <label><input type="checkbox" value="questions:view"> عرض الأسئلة</label>
-        <label><input type="checkbox" value="questions:create"> إضافة الأسئلة</label>
-        <label><input type="checkbox" value="questions:update"> تعديل الأسئلة</label>
-        <label><input type="checkbox" value="previous_exams:view"> عرض الامتحانات السابقة</label>
-        <label><input type="checkbox" value="previous_exams:create"> إضافة الامتحانات السابقة</label>
-        <label><input type="checkbox" value="mock_exams:view"> عرض الامتحانات التجريبية</label>
-        <label><input type="checkbox" value="mock_exams:create"> إنشاء الامتحانات التجريبية</label>
+
+        <label><input type="checkbox" name="permissions" value="subjects:view"> عرض المواد</label>
+        <label><input type="checkbox" name="permissions" value="subjects:create"> إضافة المواد</label>
+        <label><input type="checkbox" name="permissions" value="subjects:update"> تعديل المواد</label>
+
+        <label><input type="checkbox" name="permissions" value="questions:view"> عرض الأسئلة</label>
+        <label><input type="checkbox" name="permissions" value="questions:create"> إضافة الأسئلة</label>
+        <label><input type="checkbox" name="permissions" value="questions:update"> تعديل الأسئلة</label>
+
+        <label><input type="checkbox" name="permissions" value="previous_exams:view"> عرض الامتحانات السابقة</label>
+        <label><input type="checkbox" name="permissions" value="previous_exams:create"> إضافة الامتحانات السابقة</label>
+
+        <label><input type="checkbox" name="permissions" value="mock_exams:view"> عرض الامتحانات التجريبية</label>
+        <label><input type="checkbox" name="permissions" value="mock_exams:create"> إنشاء الامتحانات التجريبية</label>
+
       </div>
+
       <div class="modal-actions">
         <button type="submit" class="primary-btn">إنشاء المشرف</button>
         <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
@@ -315,7 +340,10 @@
 <!-- نافذة المادة -->
 <div class="admin-modal" id="subjectModal" hidden>
   <div class="admin-modal-card">
-    <div class="modal-heading"><h2 id="subjectModalTitle">إضافة مادة</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <div class="modal-heading">
+      <h2 id="subjectModalTitle">إضافة مادة</h2>
+      <button type="button" class="modal-close" data-close-modal>×</button>
+    </div>
     <form id="subjectForm">
       <input type="hidden" id="subjectId">
       <label>اسم المادة</label>
@@ -336,32 +364,45 @@
 <!-- نافذة السؤال -->
 <div class="admin-modal" id="questionModal" hidden>
   <div class="admin-modal-card">
-    <div class="modal-heading"><h2 id="questionModalTitle">إضافة سؤال</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <div class="modal-heading">
+      <h2 id="questionModalTitle">إضافة سؤال</h2>
+      <button type="button" class="modal-close" data-close-modal>×</button>
+    </div>
     <form id="questionForm">
       <input type="hidden" id="questionId">
+
       <label>نص السؤال</label>
       <textarea id="questionText" rows="4" required></textarea>
+
       <label>المادة</label>
-      <select id="questionSubject" required><option value="">اختر المادة</option></select>
+      <select id="questionSubject" required>
+        <option value="">اختر المادة</option>
+      </select>
+
       <label>نوع السؤال</label>
       <select id="questionType" required>
         <option value="mcq">اختيار من متعدد</option>
         <option value="true_false">صح أو خطأ</option>
         <option value="direct">سؤال مباشر</option>
       </select>
+
       <label>الصعوبة</label>
       <select id="questionDifficulty">
         <option value="easy">سهل</option>
         <option value="medium" selected>متوسط</option>
         <option value="hard">صعب</option>
       </select>
+
       <label>التفسير أو الإجابة</label>
       <textarea id="questionExplanation" rows="3"></textarea>
+
       <label>الخيارات</label>
       <div id="questionOptionsContainer"></div>
       <button type="button" class="secondary-btn" id="addQuestionOptionBtn">+ إضافة خيار</button>
+
       <label class="check-line"><input id="questionRecommended" type="checkbox"> سؤال مرشح للمراجعة</label>
       <label class="check-line"><input id="questionActive" type="checkbox" checked> سؤال نشط</label>
+
       <div class="modal-actions">
         <button type="submit" class="primary-btn">حفظ السؤال</button>
         <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
@@ -373,20 +414,34 @@
 <!-- نافذة الامتحان السابق -->
 <div class="admin-modal" id="previousExamModal" hidden>
   <div class="admin-modal-card">
-    <div class="modal-heading"><h2 id="previousExamModalTitle">إضافة امتحان سابق</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <div class="modal-heading">
+      <h2 id="previousExamModalTitle">إضافة امتحان سابق</h2>
+      <button type="button" class="modal-close" data-close-modal>×</button>
+    </div>
     <form id="previousExamForm">
       <input type="hidden" id="previousExamId">
+
       <label>عنوان الامتحان</label>
       <input id="previousExamTitle" type="text" required>
+
       <label>المادة</label>
-      <select id="previousExamSubject" required><option value="">اختر المادة</option></select>
+      <select id="previousExamSubject" required>
+        <option value="">اختر المادة</option>
+      </select>
+
       <label>السنة</label>
       <input id="previousExamYear" type="number" min="1950" max="2100" required>
+
       <label>ملف الامتحان PDF</label>
       <input id="previousExamFile" type="file" accept="application/pdf">
+
       <label>ملف الإجابة PDF (اختياري)</label>
       <input id="previousExamAnswerFile" type="file" accept="application/pdf">
-      <p class="form-hint" id="previousExamFileHint">اختر ملف الامتحان عند الإضافة. عند التعديل، اترك الملفات فارغة للاحتفاظ بالملفات الحالية.</p>
+
+      <p class="form-hint" id="previousExamFileHint">
+        اختر ملف الامتحان عند الإضافة. عند التعديل، اترك الملفات فارغة للاحتفاظ بالملفات الحالية.
+      </p>
+
       <div class="modal-actions">
         <button type="submit" class="primary-btn">حفظ الامتحان</button>
         <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
@@ -398,19 +453,28 @@
 <!-- نافذة الامتحان التجريبي -->
 <div class="admin-modal" id="mockExamModal" hidden>
   <div class="admin-modal-card">
-    <div class="modal-heading"><h2 id="mockExamModalTitle">إنشاء امتحان تجريبي</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <div class="modal-heading">
+      <h2 id="mockExamModalTitle">إنشاء امتحان تجريبي</h2>
+      <button type="button" class="modal-close" data-close-modal>×</button>
+    </div>
     <form id="mockExamForm">
       <input type="hidden" id="mockExamId">
+
       <label>اسم الامتحان</label>
       <input id="mockExamTitle" type="text" required>
+
       <label>الوصف</label>
       <textarea id="mockExamDescription" rows="3"></textarea>
+
       <label>مدة الامتحان بالدقائق</label>
       <input id="mockExamDuration" type="number" min="1" max="600" value="60" required>
+
       <label>الأسئلة</label>
       <div id="mockExamQuestionsContainer"></div>
       <p class="form-hint">حدد الأسئلة والدرجة المخصصة لكل سؤال.</p>
+
       <label class="check-line"><input id="mockExamActive" type="checkbox" checked> امتحان نشط</label>
+
       <div class="modal-actions">
         <button type="submit" class="primary-btn">حفظ الامتحان</button>
         <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
@@ -422,14 +486,21 @@
 <!-- نافذة الإعلان -->
 <div class="admin-modal" id="announcementModal" hidden>
   <div class="admin-modal-card">
-    <div class="modal-heading"><h2 id="announcementModalTitle">إضافة إعلان</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <div class="modal-heading">
+      <h2 id="announcementModalTitle">إضافة إعلان</h2>
+      <button type="button" class="modal-close" data-close-modal>×</button>
+    </div>
     <form id="announcementForm">
       <input type="hidden" id="announcementId">
+
       <label>عنوان الإعلان</label>
       <input id="announcementTitle" type="text" required>
+
       <label>محتوى الإعلان</label>
       <textarea id="announcementContent" rows="5" required></textarea>
+
       <label class="check-line"><input id="announcementActive" type="checkbox" checked> إعلان نشط</label>
+
       <div class="modal-actions">
         <button type="submit" class="primary-btn">حفظ الإعلان</button>
         <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
