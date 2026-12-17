@@ -10,13 +10,17 @@ const subscriptionStatus = document.getElementById("subscriptionStatus");
 const logoutBtn = document.getElementById("logoutBtn");
 const currentYear = document.getElementById("currentYear");
 
-// إظهار الصفحة بعد التأكد من صلاحية الطالب
+const subjectsCount = document.getElementById("subjectsCount");
+const questionsCount = document.getElementById("questionsCount");
+const examsCount = document.getElementById("examsCount");
+const progressPercent = document.getElementById("progressPercent");
+
+// ===============================
+// أدوات مساعدة
+// ===============================
+
 function showDashboard() {
   document.documentElement.classList.remove("auth-checking");
-}
-
-if (currentYear) {
-  currentYear.textContent = new Date().getFullYear();
 }
 
 function showMessage(element, message) {
@@ -25,8 +29,18 @@ function showMessage(element, message) {
   }
 }
 
+function setStat(element, value) {
+  if (element) {
+    element.textContent = value;
+  }
+}
+
+if (currentYear) {
+  currentYear.textContent = new Date().getFullYear();
+}
+
 // ===============================
-// التحقق من تسجيل الدخول
+// التحقق من حساب الطالب
 // ===============================
 
 async function checkStudent() {
@@ -41,7 +55,6 @@ async function checkStudent() {
       return;
     }
 
-    // تحميل بيانات الطالب
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("id, full_name, email, role")
@@ -55,18 +68,11 @@ async function checkStudent() {
       return;
     }
 
-    if (!profile) {
+    if (!profile || profile.role !== "student") {
       window.location.replace("login.html");
       return;
     }
 
-    // منع الحسابات غير الطلاب
-    if (profile.role !== "student") {
-      window.location.replace("login.html");
-      return;
-    }
-
-    // عرض اسم الطالب
     showMessage(
       studentName,
       profile.full_name ||
@@ -74,17 +80,102 @@ async function checkStudent() {
       "الطالب"
     );
 
-    // إظهار اللوحة بعد نجاح التحقق
+    // إظهار اللوحة بعد التحقق
     showDashboard();
 
-    // تحميل الاشتراك
-    await loadSubscription(profile.id);
+    // تحميل الإحصائيات والاشتراك
+    await Promise.all([
+      loadStudentStats(profile.id),
+      loadSubscription(profile.id)
+    ]);
 
   } catch (error) {
     console.error("Dashboard error:", error);
-
     showDashboard();
     showMessage(studentName, "حدث خطأ أثناء تحميل بيانات الطالب");
+  }
+}
+
+// ===============================
+// إحصائيات الطالب الحقيقية
+// ===============================
+
+async function loadStudentStats(studentId) {
+  try {
+    const [
+      subjectsResult,
+      questionsResult,
+      answersResult,
+      examsResult
+    ] = await Promise.all([
+
+      // عدد المواد النشطة
+      supabase
+        .from("subjects")
+        .select("id", { count: "exact", head: true })
+        .eq("is_active", true),
+
+      // عدد الأسئلة النشطة
+      supabase
+        .from("questions")
+        .select("id", { count: "exact", head: true })
+        .eq("is_active", true),
+
+      // عدد إجابات الطالب
+      supabase
+        .from("student_answers")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", studentId),
+
+      // عدد الامتحانات التي سلّمها الطالب
+      supabase
+        .from("exam_attempts")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", studentId)
+        .not("submitted_at", "is", null)
+
+    ]);
+
+    // عرض عدد المواد
+    if (subjectsResult.error) {
+      console.error("Subjects error:", subjectsResult.error);
+    } else {
+      setStat(subjectsCount, subjectsResult.count ?? 0);
+    }
+
+    // عرض عدد الإجابات
+    if (answersResult.error) {
+      console.error("Answers error:", answersResult.error);
+    } else {
+      setStat(questionsCount, answersResult.count ?? 0);
+    }
+
+    // عرض عدد الامتحانات المكتملة
+    if (examsResult.error) {
+      console.error("Exams error:", examsResult.error);
+    } else {
+      setStat(examsCount, examsResult.count ?? 0);
+    }
+
+    // حساب نسبة التقدم
+    if (questionsResult.error) {
+      console.error("Questions error:", questionsResult.error);
+    } else if (!questionsResult.count) {
+      setStat(progressPercent, "0%");
+    } else if (!answersResult.error) {
+      const totalQuestions = questionsResult.count;
+      const answeredQuestions = answersResult.count ?? 0;
+
+      const percentage = Math.min(
+        100,
+        Math.round((answeredQuestions / totalQuestions) * 100)
+      );
+
+      setStat(progressPercent, `${percentage}%`);
+    }
+
+  } catch (error) {
+    console.error("Statistics error:", error);
   }
 }
 
@@ -96,9 +187,7 @@ async function loadSubscription(studentId) {
   try {
     const { data: subscription, error } = await supabase
       .from("subscriptions")
-      .select(
-        "status, trial_started_at, trial_ends_at, subscription_ends_at"
-      )
+      .select("status, trial_started_at, trial_ends_at")
       .eq("student_id", studentId)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -106,11 +195,7 @@ async function loadSubscription(studentId) {
 
     if (error) {
       console.error("Subscription error:", error);
-
-      showMessage(
-        subscriptionStatus,
-        "تعذر تحميل بيانات الاشتراك"
-      );
+      showMessage(subscriptionStatus, "تعذر تحميل بيانات الاشتراك");
       return;
     }
 
@@ -122,25 +207,20 @@ async function loadSubscription(studentId) {
       return;
     }
 
-    const now = new Date();
-
-    const endDate =
-      subscription.status === "trial"
-        ? subscription.trial_ends_at
-        : subscription.subscription_ends_at;
-
-    if (endDate && new Date(endDate) <= now) {
-      showMessage(
-        subscriptionStatus,
-        "انتهت الفترة التجريبية أو صلاحية الاشتراك"
-      );
-      return;
-    }
-
     if (subscription.status === "trial") {
+      const endDate = subscription.trial_ends_at;
+
+      if (endDate && new Date(endDate) <= new Date()) {
+        showMessage(
+          subscriptionStatus,
+          "انتهت الفترة التجريبية"
+        );
+        return;
+      }
+
       const remaining = endDate
         ? Math.ceil(
-            (new Date(endDate).getTime() - now.getTime()) /
+            (new Date(endDate).getTime() - Date.now()) /
             (1000 * 60 * 60 * 24)
           )
         : null;
@@ -167,11 +247,7 @@ async function loadSubscription(studentId) {
 
   } catch (error) {
     console.error("Subscription error:", error);
-
-    showMessage(
-      subscriptionStatus,
-      "حدث خطأ أثناء تحميل الاشتراك"
-    );
+    showMessage(subscriptionStatus, "حدث خطأ أثناء تحميل الاشتراك");
   }
 }
 
