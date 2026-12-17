@@ -88,13 +88,17 @@ function setChecked(id, value) {
   if (element) element.checked = Boolean(value);
 }
 
+// تم إصلاح فتح النوافذ وإزالة hidden
 function openModal(id) {
   const modal = $(id);
+
   if (!modal) {
-    showMessage("لم يتم العثور على نافذة النموذج في HTML.");
+    showMessage("لم يتم العثور على نافذة النموذج: " + id);
     return;
   }
 
+  modal.hidden = false;
+  modal.removeAttribute("hidden");
   modal.classList.add("active", "show");
   modal.style.display = "flex";
 }
@@ -104,13 +108,15 @@ function closeModal(id) {
   if (!modal) return;
 
   modal.classList.remove("active", "show");
-  modal.style.display = "";
+  modal.style.display = "none";
+  modal.hidden = true;
 }
 
 function closeAllModals() {
-  document.querySelectorAll(".modal").forEach(modal => {
+  document.querySelectorAll(".admin-modal, .modal").forEach(modal => {
     modal.classList.remove("active", "show");
-    modal.style.display = "";
+    modal.style.display = "none";
+    modal.hidden = true;
   });
 }
 
@@ -146,13 +152,6 @@ async function runForm(button, callback) {
   } finally {
     setButtonLoading(button, false);
   }
-}
-
-function getFormData(formId) {
-  const form = $(formId);
-  if (!form) throw new Error("النموذج غير موجود.");
-
-  return new FormData(form);
 }
 
 function readFileBase64(file) {
@@ -197,9 +196,9 @@ function populateSelect(id, items, valueKey, labelKey, placeholder) {
 
 function actionButtons(type, id) {
   return `
-    <button class="secondary-btn" data-edit="${type}"
+    <button type="button" class="secondary-btn" data-edit="${type}"
       data-id="${escapeHTML(id)}">تعديل</button>
-    <button class="secondary-btn" data-delete="${type}"
+    <button type="button" class="secondary-btn" data-delete="${type}"
       data-id="${escapeHTML(id)}">حذف</button>
   `;
 }
@@ -250,7 +249,7 @@ async function adminAction(action, payload = {}) {
 }
 
 // ======================================
-// تفاصيل الاشتراك
+// الاشتراكات
 // ======================================
 
 function getSubscriptionDates(subscription) {
@@ -333,10 +332,8 @@ function getRemainingTime(endDate, state) {
     return { text: `متبقي ${hours} ساعة`, color: "#e0a44d" };
   }
 
-  const minutes = Math.max(1, Math.floor(difference / 60000));
-
   return {
-    text: `متبقي ${minutes} دقيقة`,
+    text: `متبقي ${Math.max(1, Math.floor(difference / 60000))} دقيقة`,
     color: "#e0a44d"
   };
 }
@@ -361,11 +358,9 @@ function showSection(sectionId) {
 
   section.classList.add("active");
 
-  const activeLink = document.querySelector(
+  document.querySelector(
     `.nav-link[data-section="${sectionId}"]`
-  );
-
-  activeLink?.classList.add("active");
+  )?.classList.add("active");
 
   if ($("pageTitle")) {
     $("pageTitle").textContent = sectionTitles[sectionId];
@@ -587,7 +582,7 @@ function renderStudents(students) {
       <td>${formatDate(student.created_at)}</td>
       <td>
         ${actionButtons("student", student.id)}
-        <button class="secondary-btn" data-student-status="${escapeHTML(student.id)}"
+        <button type="button" class="secondary-btn" data-student-status="${escapeHTML(student.id)}"
           data-active="${student.is_active === false ? "true" : "false"}">
           ${student.is_active === false ? "تفعيل" : "تعطيل"}
         </button>
@@ -607,7 +602,6 @@ $("studentSearch")?.addEventListener("input", event => {
 
 $("refreshStudents")?.addEventListener("click", loadStudents);
 
-// فتح نموذج الطالب
 $("addStudentBtn")?.addEventListener("click", () => {
   resetForm("studentForm", "studentId");
   openModal("studentModal");
@@ -628,9 +622,7 @@ function editStudent(id) {
 $("studentForm")?.addEventListener("submit", async event => {
   event.preventDefault();
 
-  const button = event.submitter;
-
-  await runForm(button, async () => {
+  await runForm(event.submitter, async () => {
     const name = $("studentName")?.value.trim();
     const email = $("studentEmail")?.value.trim();
     const id = $("studentId")?.value;
@@ -794,33 +786,19 @@ async function loadSubjects() {
 
     if (!currentSubjects.length) {
       body.innerHTML = `<tr><td colspan="4">لا توجد مواد دراسية حالياً.</td></tr>`;
-      return;
+    } else {
+      body.innerHTML = currentSubjects.map(subject => `
+        <tr>
+          <td>${escapeHTML(subject.name)}</td>
+          <td>${escapeHTML(subject.description)}</td>
+          <td>${subject.is_active ? "نشطة" : "غير نشطة"}</td>
+          <td>${actionButtons("subject", subject.id)}</td>
+        </tr>
+      `).join("");
     }
 
-    body.innerHTML = currentSubjects.map(subject => `
-      <tr>
-        <td>${escapeHTML(subject.name)}</td>
-        <td>${escapeHTML(subject.description)}</td>
-        <td>${subject.is_active ? "نشطة" : "غير نشطة"}</td>
-        <td>${actionButtons("subject", subject.id)}</td>
-      </tr>
-    `).join("");
-
-    populateSelect(
-      "questionSubject",
-      currentSubjects,
-      "id",
-      "name",
-      "اختر المادة"
-    );
-
-    populateSelect(
-      "previousExamSubject",
-      currentSubjects,
-      "id",
-      "name",
-      "اختر المادة"
-    );
+    populateSelect("questionSubject", currentSubjects, "id", "name", "اختر المادة");
+    populateSelect("previousExamSubject", currentSubjects, "id", "name", "اختر المادة");
 
   } catch (error) {
     console.error(error);
@@ -864,10 +842,7 @@ $("subjectForm")?.addEventListener("submit", async event => {
     };
 
     if (id) {
-      await adminAction("update_subjects", {
-        id,
-        ...payload
-      });
+      await adminAction("update_subjects", { id, ...payload });
       showMessage("تم تحديث المادة.");
     } else {
       await adminAction("create_subjects", payload);
@@ -892,6 +867,8 @@ async function loadQuestions() {
     const result = await adminAction("list_questions");
     currentQuestions = Array.isArray(result) ? result : [];
 
+    if (!currentSubjects.length) await loadSubjects();
+
     const body = $("questionsTableBody");
     if (!body) return;
 
@@ -901,9 +878,7 @@ async function loadQuestions() {
     }
 
     body.innerHTML = currentQuestions.map(question => {
-      const subject = currentSubjects.find(
-        item => item.id === question.subject_id
-      );
+      const subject = currentSubjects.find(item => item.id === question.subject_id);
 
       return `
         <tr>
@@ -915,10 +890,6 @@ async function loadQuestions() {
         </tr>
       `;
     }).join("");
-
-    if (!currentSubjects.length) {
-      await loadSubjects();
-    }
 
   } catch (error) {
     console.error(error);
@@ -961,8 +932,7 @@ $("questionType")?.addEventListener("change", event => {
   const container = $("questionOptionsContainer");
   if (!container) return;
 
-  container.style.display =
-    event.target.value === "direct" ? "none" : "";
+  container.style.display = event.target.value === "direct" ? "none" : "";
 });
 
 $("addQuestionBtn")?.addEventListener("click", async () => {
@@ -1040,31 +1010,21 @@ $("questionForm")?.addEventListener("submit", async event => {
     let questionId = id;
 
     if (id) {
-      await adminAction("update_questions", {
-        id,
-        ...payload
-      });
+      await adminAction("update_questions", { id, ...payload });
     } else {
       const created = await adminAction("create_questions", payload);
       questionId = created?.id || created?.question?.id;
     }
 
     if (questionType !== "direct") {
-      const rows = [
-        ...( $("questionOptionsContainer")?.querySelectorAll(
-          ".question-option-row"
-        ) || [])
-      ];
+      const rows = [...($("questionOptionsContainer")?.querySelectorAll(".question-option-row") || [])];
 
       const options = rows.map(row => ({
         option_text: row.querySelector(".question-option-text")?.value.trim(),
         is_correct: row.querySelector(".question-option-correct")?.checked || false
       })).filter(option => option.option_text);
 
-      if (options.length < 2) {
-        throw new Error("أضف خيارين على الأقل للسؤال.");
-      }
-
+      if (options.length < 2) throw new Error("أضف خيارين على الأقل للسؤال.");
       if (options.filter(option => option.is_correct).length !== 1) {
         throw new Error("حدد إجابة صحيحة واحدة فقط.");
       }
@@ -1095,6 +1055,8 @@ async function loadPreviousExams() {
   setLoading("previousExamsTableBody");
 
   try {
+    if (!currentSubjects.length) await loadSubjects();
+
     const result = await adminAction("list_previous_exams");
     currentPreviousExams = Array.isArray(result) ? result : [];
 
@@ -1107,9 +1069,7 @@ async function loadPreviousExams() {
     }
 
     body.innerHTML = currentPreviousExams.map(exam => {
-      const subject = currentSubjects.find(
-        item => item.id === exam.subject_id
-      );
+      const subject = currentSubjects.find(item => item.id === exam.subject_id);
 
       return `
         <tr>
@@ -1119,12 +1079,8 @@ async function loadPreviousExams() {
           <td>ملف محفوظ</td>
           <td>
             ${actionButtons("previous-exam", exam.id)}
-            <button class="secondary-btn" data-open-exam="${escapeHTML(exam.id)}"
-              data-kind="exam">عرض الامتحان</button>
-            ${exam.answer_pdf_url ? `
-              <button class="secondary-btn" data-open-exam="${escapeHTML(exam.id)}"
-                data-kind="answer">الإجابة</button>
-            ` : ""}
+            <button type="button" class="secondary-btn" data-open-exam="${escapeHTML(exam.id)}" data-kind="exam">عرض الامتحان</button>
+            ${exam.answer_pdf_url ? `<button type="button" class="secondary-btn" data-open-exam="${escapeHTML(exam.id)}" data-kind="answer">الإجابة</button>` : ""}
           </td>
         </tr>
       `;
@@ -1172,30 +1128,14 @@ $("previousExamForm")?.addEventListener("submit", async event => {
     const examFile = $("previousExamFile")?.files?.[0];
     const answerFile = $("previousExamAnswerFile")?.files?.[0];
 
-    if (!id && !examFile) {
-      throw new Error("اختر ملف الامتحان PDF.");
-    }
+    if (!id && !examFile) throw new Error("اختر ملف الامتحان PDF.");
+    if (examFile && examFile.type !== "application/pdf") throw new Error("ملف الامتحان يجب أن يكون PDF.");
+    if (answerFile && answerFile.type !== "application/pdf") throw new Error("ملف الإجابة يجب أن يكون PDF.");
 
-    if (examFile && examFile.type !== "application/pdf") {
-      throw new Error("ملف الامتحان يجب أن يكون PDF.");
-    }
-
-    if (answerFile && answerFile.type !== "application/pdf") {
-      throw new Error("ملف الإجابة يجب أن يكون PDF.");
-    }
-
-    const payload = {
-      title,
-      subject_id: subjectId,
-      exam_year: year
-    };
+    const payload = { title, subject_id: subjectId, exam_year: year };
 
     if (id) {
-      await adminAction("update_previous_exam", {
-        id,
-        ...payload
-      });
-
+      await adminAction("update_previous_exam", { id, ...payload });
       showMessage("تم تحديث بيانات الامتحان.");
     } else {
       payload.pdf_base64 = await readFileBase64(examFile);
@@ -1241,9 +1181,7 @@ async function loadMockExams() {
         <td>${exam.is_active ? "نشط" : "غير نشط"}</td>
         <td>
           ${actionButtons("mock-exam", exam.id)}
-          <button class="secondary-btn" data-assign-mock="${escapeHTML(exam.id)}">
-            إضافة أسئلة
-          </button>
+          <button type="button" class="secondary-btn" data-assign-mock="${escapeHTML(exam.id)}">إضافة أسئلة</button>
         </td>
       </tr>
     `).join("");
@@ -1293,10 +1231,7 @@ $("mockExamForm")?.addEventListener("submit", async event => {
     };
 
     if (id) {
-      await adminAction("update_mock_exams", {
-        id,
-        ...payload
-      });
+      await adminAction("update_mock_exams", { id, ...payload });
       showMessage("تم تحديث الامتحان التجريبي.");
     } else {
       await adminAction("create_mock_exams", payload);
@@ -1319,13 +1254,7 @@ async function assignMockExam(id) {
     mock_exam_id: id
   });
 
-  const existingIds = new Set(
-    (Array.isArray(existing) ? existing : []).map(item => item.question_id)
-  );
-
-  const available = currentQuestions.filter(
-    question => question.is_active !== false
-  );
+  const available = currentQuestions.filter(question => question.is_active !== false);
 
   if (!available.length) {
     showMessage("لا توجد أسئلة نشطة لإضافتها.");
@@ -1352,13 +1281,9 @@ async function assignMockExam(id) {
 
   const questions = indexes.map(index => {
     const question = available[index];
-    const old = (Array.isArray(existing) ? existing : []).find(
-      item => item.question_id === question.id
-    );
+    const old = (Array.isArray(existing) ? existing : []).find(item => item.question_id === question.id);
 
-    const marks = Number(
-      prompt(`حدد درجة السؤال:\n${question.question_text}`, old?.marks || 1)
-    );
+    const marks = Number(prompt(`حدد درجة السؤال:\n${question.question_text}`, old?.marks || 1));
 
     return {
       question_id: question.id,
@@ -1390,9 +1315,7 @@ async function loadSubscriptions() {
 
     currentStudents = Array.isArray(students) ? students : [];
 
-    const studentIds = new Set(
-      currentStudents.map(student => student.id).filter(Boolean)
-    );
+    const studentIds = new Set(currentStudents.map(student => student.id).filter(Boolean));
 
     currentSubscriptions = (
       Array.isArray(subscriptions) ? subscriptions : []
@@ -1465,48 +1388,22 @@ function renderSubscriptions(subscriptions) {
 
     return `
       <tr>
-        <td>
-          <strong>${escapeHTML(profile.full_name || "طالب")}</strong>
-          <br><small>${escapeHTML(profile.email || "")}</small>
-        </td>
+        <td><strong>${escapeHTML(profile.full_name || "طالب")}</strong><br><small>${escapeHTML(profile.email || "")}</small></td>
         <td>${escapeHTML(state.label)}</td>
         <td>${formatDate(dates.start)}</td>
+        <td>${formatDate(dates.end)}<br><small style="color:${remaining.color}">${escapeHTML(remaining.text)}</small></td>
         <td>
-          ${formatDate(dates.end)}
-          <br><small style="color:${remaining.color}">
-            ${escapeHTML(remaining.text)}
-          </small>
-        </td>
-        <td>
-          <button class="secondary-btn subscription-action"
-            data-action="activate"
-            data-student="${escapeHTML(subscription.student_id)}">
-            تفعيل 30 يوماً
-          </button>
-          <button class="secondary-btn subscription-action"
-            data-action="extend"
-            data-student="${escapeHTML(subscription.student_id)}">
-            تجديد 30 يوماً
-          </button>
-          <button class="secondary-btn subscription-action"
-            data-action="cancel"
-            data-student="${escapeHTML(subscription.student_id)}">
-            إلغاء
-          </button>
+          <button type="button" class="secondary-btn subscription-action" data-action="activate" data-student="${escapeHTML(subscription.student_id)}">تفعيل 30 يوماً</button>
+          <button type="button" class="secondary-btn subscription-action" data-action="extend" data-student="${escapeHTML(subscription.student_id)}">تجديد 30 يوماً</button>
+          <button type="button" class="secondary-btn subscription-action" data-action="cancel" data-student="${escapeHTML(subscription.student_id)}">إلغاء</button>
         </td>
       </tr>
     `;
   }).join("");
 }
 
-$("subscriptionSearch")?.addEventListener("input", () => {
-  renderSubscriptions(currentSubscriptions);
-});
-
-$("subscriptionFilter")?.addEventListener("change", () => {
-  renderSubscriptions(currentSubscriptions);
-});
-
+$("subscriptionSearch")?.addEventListener("input", () => renderSubscriptions(currentSubscriptions));
+$("subscriptionFilter")?.addEventListener("change", () => renderSubscriptions(currentSubscriptions));
 $("refreshSubscriptions")?.addEventListener("click", loadSubscriptions);
 
 $("subscriptionsTableBody")?.addEventListener("click", async event => {
@@ -1647,9 +1544,7 @@ async function loadAuditLogs() {
   setLoading("auditTableBody");
 
   try {
-    const logs = await adminAction("list_audit_logs", {
-      limit: 100
-    });
+    const logs = await adminAction("list_audit_logs", { limit: 100 });
 
     const body = $("auditTableBody");
     if (!body) return;
@@ -1680,11 +1575,14 @@ async function loadAuditLogs() {
 // ======================================
 
 document.addEventListener("click", async event => {
-  const editButton = event.target.closest("[data-edit]");
-  const deleteButton = event.target.closest("[data-delete]");
-  const statusButton = event.target.closest("[data-student-status]");
-  const examButton = event.target.closest("[data-open-exam]");
-  const assignButton = event.target.closest("[data-assign-mock]");
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const editButton = target.closest("[data-edit]");
+  const deleteButton = target.closest("[data-delete]");
+  const statusButton = target.closest("[data-student-status]");
+  const examButton = target.closest("[data-open-exam]");
+  const assignButton = target.closest("[data-assign-mock]");
 
   try {
     if (editButton) {
@@ -1711,13 +1609,8 @@ document.addEventListener("click", async event => {
       if (!confirm("هل أنت متأكد من حذف هذا العنصر؟")) return;
 
       const actions = {
-        student: async () => adminAction("delete_student", {
-          student_id: id,
-          confirm: true
-        }),
-        moderator: async () => adminAction("delete_moderator", {
-          moderator_id: id
-        }),
+        student: async () => adminAction("delete_student", { student_id: id, confirm: true }),
+        moderator: async () => adminAction("delete_moderator", { moderator_id: id }),
         subject: async () => adminAction("delete_subjects", { id }),
         question: async () => adminAction("delete_questions", { id }),
         "previous-exam": async () => adminAction("delete_previous_exam", { id }),
@@ -1748,9 +1641,7 @@ document.addEventListener("click", async event => {
       const id = statusButton.dataset.studentStatus;
       const activate = statusButton.dataset.active === "true";
 
-      if (!confirm(activate ? "هل تريد تفعيل الطالب؟" : "هل تريد تعطيل الطالب؟")) {
-        return;
-      }
+      if (!confirm(activate ? "هل تريد تفعيل الطالب؟" : "هل تريد تعطيل الطالب؟")) return;
 
       await adminAction(
         activate ? "activate_student" : "disable_student",
@@ -1762,17 +1653,12 @@ document.addEventListener("click", async event => {
     }
 
     if (examButton) {
-      const id = examButton.dataset.openExam;
-      const kind = examButton.dataset.kind;
-
       const result = await adminAction("previous_exam_signed_url", {
-        id,
-        kind
+        id: examButton.dataset.openExam,
+        kind: examButton.dataset.kind
       });
 
-      if (!result?.signed_url) {
-        throw new Error("لم يتم العثور على رابط الملف.");
-      }
+      if (!result?.signed_url) throw new Error("لم يتم العثور على رابط الملف.");
 
       window.open(result.signed_url, "_blank", "noopener");
     }
@@ -1793,12 +1679,12 @@ document.addEventListener("click", async event => {
 
 document.querySelectorAll("[data-close-modal]").forEach(button => {
   button.addEventListener("click", () => {
-    const modal = button.closest(".modal");
+    const modal = button.closest(".admin-modal, .modal");
     if (modal) closeModal(modal.id);
   });
 });
 
-document.querySelectorAll(".modal").forEach(modal => {
+document.querySelectorAll(".admin-modal, .modal").forEach(modal => {
   modal.addEventListener("click", event => {
     if (event.target === modal) {
       closeModal(modal.id);
