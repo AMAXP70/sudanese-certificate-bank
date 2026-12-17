@@ -1,4 +1,3 @@
-
 import { supabase } from "./supabase.js";
 
 const ADMIN_SERVICE = "admin-service";
@@ -187,6 +186,102 @@ function actionButtons(type, id) {
     <button type="button" class="secondary-btn"
       data-delete="${type}" data-id="${escapeHTML(id)}">حذف</button>
   `;
+}
+
+// ======================================
+// معالجة صلاحيات المشرفين
+// ======================================
+
+function ensureModeratorIdField() {
+  const form = $("moderatorForm");
+  if (!form) return null;
+
+  let field = $("moderatorId");
+
+  if (!field) {
+    field = document.createElement("input");
+    field.type = "hidden";
+    field.id = "moderatorId";
+    field.name = "moderatorId";
+    form.appendChild(field);
+  }
+
+  return field;
+}
+
+function getModeratorPermissionInputs() {
+  return [
+    ...document.querySelectorAll(
+      '#moderatorForm input[name="permissions"], #moderatorPermissions input'
+    )
+  ].filter(input => input.type === "checkbox");
+}
+
+function permissionKey(permission) {
+  if (!permission) return "";
+
+  if (typeof permission === "string") {
+    return permission.trim();
+  }
+
+  if (typeof permission === "object") {
+    const resource = permission.resource || "";
+    const action = permission.action || "";
+
+    if (resource && action) {
+      return `${resource}:${action}`;
+    }
+
+    return resource || action || "";
+  }
+
+  return "";
+}
+
+function normalizeModeratorPermissions(permissions) {
+  if (!Array.isArray(permissions)) return [];
+
+  return permissions
+    .map(permissionKey)
+    .filter(Boolean);
+}
+
+function selectModeratorPermissions(permissions) {
+  const savedPermissions =
+    normalizeModeratorPermissions(permissions);
+
+  const inputs = getModeratorPermissionInputs();
+
+  inputs.forEach(input => {
+    const value = String(input.value || "").trim();
+
+    const isSelected = savedPermissions.some(saved => {
+      if (saved === value) return true;
+
+      // دعم الصيغة القديمة التي تحفظ اسم المورد فقط.
+      if (!saved.includes(":") && saved === value) return true;
+
+      // دعم الصلاحيات المحفوظة كـ resource:action.
+      if (saved.includes(":") && saved === value) return true;
+
+      return false;
+    });
+
+    input.checked = isSelected;
+  });
+}
+
+function clearModeratorPermissions() {
+  getModeratorPermissionInputs().forEach(input => {
+    input.checked = false;
+  });
+}
+
+function readSelectedModeratorPermissions() {
+  return getModeratorPermissionInputs()
+    .filter(input => input.checked)
+    .map(input => String(input.value).trim())
+    .filter(Boolean);
 }
 
 // ======================================
@@ -663,7 +758,11 @@ async function loadModerators() {
 }
 
 $("addModeratorBtn")?.addEventListener("click", () => {
+  ensureModeratorIdField();
+
   resetForm("moderatorForm", "moderatorId");
+  clearModeratorPermissions();
+
   openModal("moderatorModal");
 });
 
@@ -671,19 +770,13 @@ function editModerator(id) {
   const moderator = currentModerators.find(item => item.id === id);
   if (!moderator) return;
 
+  ensureModeratorIdField();
+
   setValue("moderatorId", moderator.id);
   setValue("moderatorName", moderator.profiles?.full_name);
   setValue("moderatorEmail", moderator.profiles?.email);
 
-  document.querySelectorAll(
-    '#moderatorForm input[name="permissions"], #moderatorPermissions input'
-  ).forEach(input => {
-    const permissions = moderator.permissions || [];
-    input.checked = permissions.some(permission =>
-      permission.resource === input.value ||
-      `${permission.resource}:${permission.action}` === input.value
-    );
-  });
+  selectModeratorPermissions(moderator.permissions || []);
 
   openModal("moderatorModal");
 }
@@ -692,15 +785,13 @@ $("moderatorForm")?.addEventListener("submit", async event => {
   event.preventDefault();
 
   await runForm(event.submitter, async () => {
+    ensureModeratorIdField();
+
     const id = $("moderatorId")?.value;
     const name = $("moderatorName")?.value.trim();
     const email = $("moderatorEmail")?.value.trim();
 
-    const permissionInputs = document.querySelectorAll(
-      '#moderatorForm input[name="permissions"]:checked, #moderatorPermissions input:checked'
-    );
-
-    const permissions = [...permissionInputs].map(input => input.value);
+    const permissions = readSelectedModeratorPermissions();
 
     if (!name || !email) {
       throw new Error("أدخل اسم المشرف والبريد الإلكتروني.");
@@ -731,9 +822,12 @@ $("moderatorForm")?.addEventListener("submit", async event => {
 
     closeModal("moderatorModal");
     resetForm("moderatorForm", "moderatorId");
+    clearModeratorPermissions();
+
     await loadModerators();
   });
 });
+
 // ======================================
 // المواد الدراسية
 // ======================================
@@ -1832,6 +1926,8 @@ document.querySelectorAll(".admin-modal, .modal").forEach(modal => {
 // ======================================
 
 async function initializeAdminDashboard() {
+  ensureModeratorIdField();
+
   const allowed = await verifyAdmin();
   if (!allowed) return;
 
