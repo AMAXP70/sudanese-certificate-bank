@@ -13,22 +13,20 @@ document.addEventListener("DOMContentLoaded", () => {
   const sideLinks = document.querySelectorAll(".side-link");
 
   // ===============================
-  // HIDE PROTECTED LINKS BY DEFAULT
+  // HIDE ADMIN AND SUPERVISOR LINKS
   // ===============================
 
-  const adminLink = document.querySelector(
-    '.side-link[href="admin-dashboard.html"]'
-  );
+  document.querySelectorAll(".side-link").forEach((link) => {
+    const href = (link.getAttribute("href") || "").trim();
 
-  const moderatorLink = document.querySelector(
-    '.side-link[href="supervisor-dashboard.html"]'
-  );
-
-  if (adminLink) adminLink.hidden = true;
-  if (moderatorLink) moderatorLink.hidden = true;
-
-  // لن نُظهر روابط الإدارة أو المشرف
-  // إلا بعد ربط تسجيل الدخول والتحقق من الصلاحيات.
+    if (
+      href === "admin-dashboard.html" ||
+      href === "supervisor-dashboard.html"
+    ) {
+      link.hidden = true;
+      link.style.display = "none";
+    }
+  });
 
   // ===============================
   // FOOTER YEAR
@@ -47,10 +45,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   function openMenu() {
+
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.add("open");
     menuOverlay.classList.add("show");
+
     document.body.classList.add("menu-open");
 
     sideMenu.setAttribute("aria-hidden", "false");
@@ -66,10 +66,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   function closeMenu() {
+
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.remove("open");
     menuOverlay.classList.remove("show");
+
     document.body.classList.remove("menu-open");
 
     sideMenu.setAttribute("aria-hidden", "true");
@@ -86,6 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (menuToggle) {
     menuToggle.addEventListener("click", () => {
+
       const isOpen = sideMenu?.classList.contains("open");
 
       if (isOpen) {
@@ -93,6 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         openMenu();
       }
+
     });
   }
 
@@ -109,7 +113,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   sideLinks.forEach((link) => {
+
     link.addEventListener("click", () => {
+
       closeMenu();
 
       sideLinks.forEach((item) => {
@@ -117,7 +123,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       link.classList.add("active");
+
     });
+
   });
 
   // ===============================
@@ -125,9 +133,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   document.addEventListener("keydown", (event) => {
+
     if (event.key === "Escape") {
       closeMenu();
     }
+
   });
 
   // ===============================
@@ -135,9 +145,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   window.addEventListener("resize", () => {
+
     if (window.innerWidth > 650) {
       closeMenu();
     }
+
   });
 
   // ===============================
@@ -148,15 +160,19 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.pathname.split("/").pop() || "index.html";
 
   sideLinks.forEach((link) => {
+
     const linkPage = link.getAttribute("href")?.split("#")[0];
 
-    if (linkPage && linkPage === currentPage && !link.hidden) {
+    if (linkPage && linkPage === currentPage) {
+
       sideLinks.forEach((item) => {
         item.classList.remove("active");
       });
 
       link.classList.add("active");
+
     }
+
   });
 
 });
