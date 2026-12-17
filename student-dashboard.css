@@ -25,10 +25,11 @@ body {
   min-height: 100vh;
 }
 
-button,
-a {
+button, a {
   font-family: inherit;
 }
+
+/* Header */
 
 .topbar {
   min-height: 82px;
@@ -72,21 +73,43 @@ a {
   text-align: right;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-btn,
 .logout-btn {
-  padding: 9px 18px;
+  min-height: 43px;
+  padding: 8px 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid rgba(214,173,85,0.5);
   border-radius: 9px;
   background: transparent;
   color: var(--gold-light);
+  text-decoration: none;
   cursor: pointer;
   font-size: 13px;
   transition: 0.2s;
 }
 
+.home-btn:hover,
 .logout-btn:hover {
   background: var(--gold);
   color: #171717;
+  border-color: var(--gold);
 }
+
+.logout-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dashboard */
 
 .dashboard-container {
   width: min(1120px, 90%);
@@ -135,6 +158,8 @@ a {
   background: rgba(214,173,85,0.08);
 }
 
+/* Statistics */
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -172,6 +197,8 @@ a {
   font-weight: 800;
 }
 
+/* Sections */
+
 .dashboard-section {
   margin-top: 48px;
 }
@@ -186,6 +213,8 @@ a {
   font-size: 23px;
   font-weight: 800;
 }
+
+/* Features */
 
 .features-grid {
   display: grid;
@@ -238,6 +267,8 @@ a {
   font-size: 20px;
 }
 
+/* Subscription */
+
 .subscription-card {
   padding: 25px;
   display: flex;
@@ -260,6 +291,8 @@ a {
   font-size: 38px;
 }
 
+/* Footer */
+
 .dashboard-footer {
   padding: 25px 15px;
   text-align: center;
@@ -268,6 +301,8 @@ a {
   font-size: 12px;
   line-height: 2;
 }
+
+/* Tablet */
 
 @media (max-width: 850px) {
   .stats-grid {
@@ -279,13 +314,20 @@ a {
   }
 }
 
+/* Mobile */
+
 @media (max-width: 520px) {
   .topbar {
-    padding: 13px 5%;
+    padding: 13px 4%;
+    gap: 10px;
+  }
+
+  .brand {
+    gap: 8px;
   }
 
   .brand h1 {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .brand p {
@@ -293,13 +335,21 @@ a {
   }
 
   .brand-mark {
-    width: 40px;
-    height: 40px;
+    width: 39px;
+    height: 39px;
+    font-size: 22px;
   }
 
+  .header-actions {
+    gap: 6px;
+  }
+
+  .home-btn,
   .logout-btn {
-    padding: 8px 11px;
-    font-size: 11px;
+    min-height: 38px;
+    padding: 7px 9px;
+    font-size: 10px;
+    white-space: nowrap;
   }
 
   .dashboard-container {
