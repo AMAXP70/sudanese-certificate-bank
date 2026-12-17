@@ -17,6 +17,12 @@ const nameGroup = document.getElementById("nameGroup");
 const confirmPasswordGroup =
   document.getElementById("confirmPasswordGroup");
 
+const forgotPasswordGroup =
+  document.getElementById("forgotPasswordGroup");
+
+const forgotPasswordLink =
+  document.getElementById("forgotPasswordLink");
+
 const fullNameInput = document.getElementById("fullName");
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
@@ -59,6 +65,10 @@ function switchMode(mode) {
   nameGroup.hidden = !isSignup;
   confirmPasswordGroup.hidden = !isSignup;
 
+  if (forgotPasswordGroup) {
+    forgotPasswordGroup.hidden = isSignup;
+  }
+
   fullNameInput.required = isSignup;
   confirmPasswordInput.required = isSignup;
 
@@ -81,6 +91,57 @@ function switchMode(mode) {
 
 loginTab.addEventListener("click", () => switchMode("login"));
 signupTab.addEventListener("click", () => switchMode("signup"));
+
+// =====================================
+// PASSWORD RECOVERY
+// =====================================
+
+if (forgotPasswordLink) {
+  forgotPasswordLink.addEventListener("click", async (event) => {
+    event.preventDefault();
+    clearMessage();
+
+    const email = emailInput.value.trim().toLowerCase();
+
+    if (!email) {
+      showMessage(
+        "يرجى إدخال البريد الإلكتروني أولاً."
+      );
+      emailInput.focus();
+      return;
+    }
+
+    forgotPasswordLink.style.pointerEvents = "none";
+    forgotPasswordLink.style.opacity = "0.5";
+
+    try {
+      const { error } =
+        await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password.html`
+        });
+
+      if (error) {
+        throw error;
+      }
+
+      showMessage(
+        "إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. تحقق من صندوق الوارد والبريد غير المرغوب فيه.",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("Password recovery error:", error);
+
+      showMessage(
+        error.message || "تعذر إرسال رسالة الاستعادة. حاول مرة أخرى."
+      );
+
+    } finally {
+      forgotPasswordLink.style.pointerEvents = "";
+      forgotPasswordLink.style.opacity = "";
+    }
+  });
+}
 
 // =====================================
 // REDIRECT BY ACCOUNT ROLE
