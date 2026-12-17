@@ -1,9 +1,20 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+
+  // ===============================
+  // SIDE MENU ELEMENTS
+  // ===============================
+
   const menuToggle = document.getElementById("menuToggle");
   const menuClose = document.getElementById("menuClose");
   const menuOverlay = document.getElementById("menuOverlay");
   const sideMenu = document.getElementById("sideMenu");
+
+  const sideLinks = document.querySelectorAll(".side-link");
+
+  // ===============================
+  // FOOTER YEAR
+  // ===============================
 
   const year = new Date().getFullYear();
 
@@ -13,36 +24,66 @@ document.addEventListener("DOMContentLoaded", () => {
   if (yearElement) yearElement.textContent = year;
   if (menuYear) menuYear.textContent = year;
 
+  // ===============================
+  // OPEN MENU
+  // ===============================
+
   function openMenu() {
+
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.add("open");
     menuOverlay.classList.add("show");
+
     document.body.classList.add("menu-open");
 
     sideMenu.setAttribute("aria-hidden", "false");
 
     if (menuToggle) {
       menuToggle.setAttribute("aria-expanded", "true");
+      menuToggle.setAttribute("aria-label", "إغلاق القائمة");
     }
+
   }
 
+  // ===============================
+  // CLOSE MENU
+  // ===============================
+
   function closeMenu() {
+
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.remove("open");
     menuOverlay.classList.remove("show");
+
     document.body.classList.remove("menu-open");
 
     sideMenu.setAttribute("aria-hidden", "true");
 
     if (menuToggle) {
       menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "فتح القائمة");
     }
+
   }
 
+  // ===============================
+  // MENU EVENTS
+  // ===============================
+
   if (menuToggle) {
-    menuToggle.addEventListener("click", openMenu);
+    menuToggle.addEventListener("click", () => {
+
+      const isOpen = sideMenu?.classList.contains("open");
+
+      if (isOpen) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+
+    });
   }
 
   if (menuClose) {
@@ -53,27 +94,70 @@ document.addEventListener("DOMContentLoaded", () => {
     menuOverlay.addEventListener("click", closeMenu);
   }
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeMenu();
-    }
-  });
+  // ===============================
+  // SIDE LINKS
+  // ===============================
 
-  document.querySelectorAll(".side-link").forEach((link) => {
+  sideLinks.forEach((link) => {
+
     link.addEventListener("click", () => {
+
       closeMenu();
 
-      document.querySelectorAll(".side-link").forEach((item) => {
+      sideLinks.forEach((item) => {
         item.classList.remove("active");
       });
 
       link.classList.add("active");
+
     });
+
   });
 
+  // ===============================
+  // KEYBOARD SUPPORT
+  // ===============================
+
+  document.addEventListener("keydown", (event) => {
+
+    if (event.key === "Escape") {
+      closeMenu();
+    }
+
+  });
+
+  // ===============================
+  // RESIZE SUPPORT
+  // ===============================
+
   window.addEventListener("resize", () => {
+
     if (window.innerWidth > 650) {
       closeMenu();
     }
+
   });
+
+  // ===============================
+  // ACTIVE LINK ON PAGE LOAD
+  // ===============================
+
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+
+  sideLinks.forEach((link) => {
+
+    const linkPage = link.getAttribute("href")?.split("#")[0];
+
+    if (linkPage && linkPage === currentPage) {
+
+      sideLinks.forEach((item) => {
+        item.classList.remove("active");
+      });
+
+      link.classList.add("active");
+
+    }
+
+  });
+
 });
