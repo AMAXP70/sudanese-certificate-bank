@@ -10,541 +10,434 @@
 </head>
 
 <body class="admin-page">
+<div class="admin-layout">
 
-  <div class="admin-layout">
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">ب</div>
+      <div>
+        <h2>بنك الشهادة</h2>
+        <span>لوحة إدارة المنصة</span>
+      </div>
+    </div>
 
-    <!-- القائمة الجانبية -->
-    <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-section">
+      <span class="sidebar-label">القائمة الرئيسية</span>
+      <button class="nav-link active" data-section="overview"><span>⌂</span> الرئيسية</button>
+      <button class="nav-link" data-section="students"><span>♙</span> إدارة الطلاب</button>
+      <button class="nav-link" data-section="moderators"><span>♧</span> إدارة المشرفين</button>
+      <button class="nav-link" data-section="subjects"><span>▤</span> المواد الدراسية</button>
+      <button class="nav-link" data-section="questions"><span>☷</span> بنك الأسئلة</button>
+      <button class="nav-link" data-section="previous-exams"><span>▣</span> الامتحانات السابقة</button>
+      <button class="nav-link" data-section="mock-exams"><span>◷</span> الامتحانات التجريبية</button>
+      <button class="nav-link" data-section="subscriptions"><span>◆</span> الاشتراكات</button>
+      <button class="nav-link" data-section="announcements"><span>◉</span> الإعلانات</button>
+    </div>
 
-      <div class="sidebar-brand">
-        <div class="brand-mark">ب</div>
+    <div class="sidebar-section">
+      <span class="sidebar-label">النظام</span>
+      <button class="nav-link" data-section="audit"><span>▧</span> سجل النشاط</button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a href="index.html" class="sidebar-home">↗ الصفحة الرئيسية</a>
+      <button id="logoutBtn" class="sidebar-logout">⇥ تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-start">
+        <button id="menuToggle" class="menu-toggle" aria-label="فتح القائمة">☰</button>
         <div>
-          <h2>بنك الشهادة</h2>
-          <span>لوحة إدارة المنصة</span>
+          <span class="header-small">إدارة المنصة</span>
+          <h1 id="pageTitle">الرئيسية</h1>
         </div>
       </div>
 
-      <div class="sidebar-section">
-        <span class="sidebar-label">القائمة الرئيسية</span>
-
-        <button class="nav-link active" data-section="overview">
-          <span>⌂</span> الرئيسية
-        </button>
-
-        <button class="nav-link" data-section="students">
-          <span>♙</span> إدارة الطلاب
-        </button>
-
-        <button class="nav-link" data-section="moderators">
-          <span>♧</span> إدارة المشرفين
-        </button>
-
-        <button class="nav-link" data-section="subjects">
-          <span>▤</span> المواد الدراسية
-        </button>
-
-        <button class="nav-link" data-section="questions">
-          <span>☷</span> بنك الأسئلة
-        </button>
-
-        <button class="nav-link" data-section="previous-exams">
-          <span>▣</span> الامتحانات السابقة
-        </button>
-
-        <button class="nav-link" data-section="mock-exams">
-          <span>◷</span> الامتحانات التجريبية
-        </button>
-
-        <button class="nav-link" data-section="subscriptions">
-          <span>◆</span> الاشتراكات
-        </button>
-
-        <button class="nav-link" data-section="announcements">
-          <span>◉</span> الإعلانات
-        </button>
+      <div class="admin-user">
+        <div class="admin-avatar">م</div>
+        <div>
+          <strong id="adminName">مدير المنصة</strong>
+          <span>مدير النظام</span>
+        </div>
       </div>
+    </header>
 
-      <div class="sidebar-section">
-        <span class="sidebar-label">النظام</span>
+    <div class="admin-content">
 
-        <button class="nav-link" data-section="audit">
-          <span>▧</span> سجل النشاط
-        </button>
-      </div>
-
-      <div class="sidebar-bottom">
-        <a href="index.html" class="sidebar-home">
-          ↗ الصفحة الرئيسية
-        </a>
-
-        <button id="logoutBtn" class="sidebar-logout">
-          ⇥ تسجيل الخروج
-        </button>
-      </div>
-
-    </aside>
-
-    <!-- المحتوى الرئيسي -->
-    <main class="admin-main">
-
-      <header class="admin-header">
-        <div class="header-start">
-          <button id="menuToggle" class="menu-toggle"
-                  aria-label="فتح القائمة">☰</button>
-
+      <section class="admin-section active" id="overview">
+        <div class="welcome-banner">
           <div>
-            <span class="header-small">إدارة المنصة</span>
-            <h1 id="pageTitle">الرئيسية</h1>
+            <span>لوحة التحكم</span>
+            <h2>مرحباً بك في إدارة بنك الشهادة السودانية</h2>
+            <p>تابع أداء المنصة وأدر المحتوى والطلاب والاشتراكات من مكان واحد.</p>
           </div>
+          <div class="welcome-symbol">ب</div>
         </div>
 
-        <div class="admin-user">
-          <div class="admin-avatar">م</div>
-          <div>
-            <strong id="adminName">مدير المنصة</strong>
-            <span>مدير النظام</span>
+        <div class="section-heading">
+          <div><h2>نظرة عامة</h2><p>ملخص بيانات المنصة</p></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">♙</span><span class="stat-label">إجمالي الطلاب</span><strong id="totalStudents">—</strong></article>
+          <article class="stat-card"><span class="stat-icon">♧</span><span class="stat-label">المشرفون</span><strong id="totalModerators">—</strong></article>
+          <article class="stat-card"><span class="stat-icon">▤</span><span class="stat-label">المواد الدراسية</span><strong id="totalSubjects">—</strong></article>
+          <article class="stat-card"><span class="stat-icon">☷</span><span class="stat-label">إجمالي الأسئلة</span><strong id="totalQuestions">—</strong></article>
+        </div>
+
+        <div class="section-heading">
+          <div><h2>الاشتراكات</h2><p>ملخص حالات اشتراكات الطلاب</p></div>
+          <button class="text-action" data-go="subscriptions">إدارة الاشتراكات ←</button>
+        </div>
+
+        <div class="stats-grid subscription-stats">
+          <article class="stat-card"><span class="stat-label">الاشتراكات النشطة</span><strong id="activeSubscriptions">—</strong></article>
+          <article class="stat-card"><span class="stat-label">الفترات التجريبية</span><strong id="trialSubscriptions">—</strong></article>
+          <article class="stat-card"><span class="stat-label">الاشتراكات المنتهية</span><strong id="expiredSubscriptions">—</strong></article>
+        </div>
+
+        <div class="dashboard-note">
+          <strong>ملاحظة:</strong> تعرض الإحصائيات بيانات المنصة المحفوظة.
+        </div>
+      </section>
+
+      <section class="admin-section" id="students">
+        <div class="section-heading">
+          <div><h2>إدارة الطلاب</h2><p>عرض ومتابعة حسابات الطلاب</p></div>
+          <button class="primary-btn" id="addStudentBtn">+ إضافة طالب</button>
+        </div>
+        <div class="content-card">
+          <div class="table-toolbar">
+            <input type="search" id="studentSearch" placeholder="ابحث باسم الطالب أو البريد الإلكتروني">
+            <button class="secondary-btn" id="refreshStudents">تحديث القائمة</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>اسم الطالب</th><th>البريد الإلكتروني</th><th>حالة الاشتراك</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead>
+              <tbody id="studentsTableBody"><tr><td colspan="5">سيتم تحميل بيانات الطلاب.</td></tr></tbody>
+            </table>
           </div>
         </div>
-      </header>
+      </section>
 
-      <div class="admin-content">
-
-        <!-- الرئيسية -->
-        <section class="admin-section active" id="overview">
-
-          <div class="welcome-banner">
-            <div>
-              <span>لوحة التحكم</span>
-              <h2>مرحباً بك في إدارة بنك الشهادة السودانية</h2>
-              <p>تابع أداء المنصة وأدر المحتوى والطلاب والاشتراكات من مكان واحد.</p>
-            </div>
-            <div class="welcome-symbol">ب</div>
+      <section class="admin-section" id="moderators">
+        <div class="section-heading">
+          <div><h2>إدارة المشرفين</h2><p>إدارة حسابات المشرفين وصلاحياتهم</p></div>
+          <button class="primary-btn" id="addModeratorBtn">+ إضافة مشرف</button>
+        </div>
+        <div class="content-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>اسم المشرف</th><th>البريد الإلكتروني</th><th>الحالة</th><th>الصلاحيات</th><th>الإجراءات</th></tr></thead>
+              <tbody id="moderatorsTableBody"><tr><td colspan="5">لا توجد بيانات محملة حالياً.</td></tr></tbody>
+            </table>
           </div>
+        </div>
+      </section>
 
-          <div class="section-heading">
-            <div>
-              <h2>نظرة عامة</h2>
-              <p>ملخص بيانات المنصة</p>
-            </div>
+      <section class="admin-section" id="subjects">
+        <div class="section-heading">
+          <div><h2>المواد الدراسية</h2><p>إدارة مواد الشهادة السودانية</p></div>
+          <button class="primary-btn" id="addSubjectBtn">+ إضافة مادة</button>
+        </div>
+        <div class="content-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>اسم المادة</th><th>الوصف</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+              <tbody id="subjectsTableBody"><tr><td colspan="4">لا توجد مواد محملة حالياً.</td></tr></tbody>
+            </table>
           </div>
+        </div>
+      </section>
 
-          <div class="stats-grid">
-
-            <article class="stat-card">
-              <span class="stat-icon">♙</span>
-              <span class="stat-label">إجمالي الطلاب</span>
-              <strong id="totalStudents">—</strong>
-            </article>
-
-            <article class="stat-card">
-              <span class="stat-icon">♧</span>
-              <span class="stat-label">المشرفون</span>
-              <strong id="totalModerators">—</strong>
-            </article>
-
-            <article class="stat-card">
-              <span class="stat-icon">▤</span>
-              <span class="stat-label">المواد الدراسية</span>
-              <strong id="totalSubjects">—</strong>
-            </article>
-
-            <article class="stat-card">
-              <span class="stat-icon">☷</span>
-              <span class="stat-label">إجمالي الأسئلة</span>
-              <strong id="totalQuestions">—</strong>
-            </article>
-
+      <section class="admin-section" id="questions">
+        <div class="section-heading">
+          <div><h2>بنك الأسئلة</h2><p>إدارة الأسئلة والخيارات والتفسيرات</p></div>
+          <button class="primary-btn" id="addQuestionBtn">+ إضافة سؤال</button>
+        </div>
+        <div class="content-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>السؤال</th><th>المادة</th><th>الصعوبة</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+              <tbody id="questionsTableBody"><tr><td colspan="5">لا توجد أسئلة محملة حالياً.</td></tr></tbody>
+            </table>
           </div>
+        </div>
+      </section>
 
-          <div class="section-heading">
-            <div>
-              <h2>الاشتراكات</h2>
-              <p>ملخص حالات اشتراكات الطلاب</p>
-            </div>
-            <button class="text-action" data-go="subscriptions">
-              إدارة الاشتراكات ←
-            </button>
+      <section class="admin-section" id="previous-exams">
+        <div class="section-heading">
+          <div><h2>الامتحانات السابقة</h2><p>إدارة امتحانات السنوات السابقة والإجابات</p></div>
+          <button class="primary-btn" id="addPreviousExamBtn">+ إضافة امتحان</button>
+        </div>
+        <div class="content-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>عنوان الامتحان</th><th>المادة</th><th>السنة</th><th>ملف الامتحان</th><th>الإجراءات</th></tr></thead>
+              <tbody id="previousExamsTableBody"><tr><td colspan="5">لا توجد امتحانات محملة حالياً.</td></tr></tbody>
+            </table>
           </div>
+        </div>
+      </section>
 
-          <div class="stats-grid subscription-stats">
-
-            <article class="stat-card">
-              <span class="stat-label">الاشتراكات النشطة</span>
-              <strong id="activeSubscriptions">—</strong>
-            </article>
-
-            <article class="stat-card">
-              <span class="stat-label">الفترات التجريبية</span>
-              <strong id="trialSubscriptions">—</strong>
-            </article>
-
-            <article class="stat-card">
-              <span class="stat-label">الاشتراكات المنتهية</span>
-              <strong id="expiredSubscriptions">—</strong>
-            </article>
-
+      <section class="admin-section" id="mock-exams">
+        <div class="section-heading">
+          <div><h2>الامتحانات التجريبية</h2><p>إدارة الاختبارات المحددة بزمن</p></div>
+          <button class="primary-btn" id="addMockExamBtn">+ إنشاء امتحان</button>
+        </div>
+        <div class="content-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>اسم الامتحان</th><th>المدة</th><th>الدرجة الكلية</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+              <tbody id="mockExamsTableBody"><tr><td colspan="5">لا توجد امتحانات تجريبية حالياً.</td></tr></tbody>
+            </table>
           </div>
+        </div>
+      </section>
 
-          <div class="dashboard-note">
-            <strong>ملاحظة:</strong>
-            ستظهر الإحصائيات بعد ربط أقسام الإدارة بقاعدة البيانات.
+      <section class="admin-section" id="subscriptions">
+        <div class="section-heading">
+          <div><h2>إدارة الاشتراكات</h2><p>متابعة الفترات التجريبية والاشتراكات المدفوعة</p></div>
+          <button class="secondary-btn" id="refreshSubscriptions">تحديث البيانات</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">نشطة</span><strong id="subscriptionActiveCount">—</strong></article>
+          <article class="stat-card"><span class="stat-label">تجريبية</span><strong id="subscriptionTrialCount">—</strong></article>
+          <article class="stat-card"><span class="stat-label">منتهية</span><strong id="subscriptionExpiredCount">—</strong></article>
+        </div>
+        <div class="content-card">
+          <div class="table-toolbar">
+            <input type="search" id="subscriptionSearch" placeholder="ابحث عن طالب">
+            <select id="subscriptionFilter">
+              <option value="all">كل الاشتراكات</option>
+              <option value="trial">تجريبي</option>
+              <option value="active">نشط</option>
+              <option value="expired">منتهي</option>
+            </select>
           </div>
-
-        </section>
-
-        <!-- الطلاب -->
-        <section class="admin-section" id="students">
-          <div class="section-heading">
-            <div>
-              <h2>إدارة الطلاب</h2>
-              <p>عرض ومتابعة حسابات الطلاب</p>
-            </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>الطالب</th><th>حالة الاشتراك</th><th>بداية الفترة</th><th>نهاية الفترة</th><th>الإجراءات</th></tr></thead>
+              <tbody id="subscriptionsTableBody"><tr><td colspan="5">ستظهر بيانات الاشتراكات هنا.</td></tr></tbody>
+            </table>
           </div>
+        </div>
+        <div class="dashboard-note">الفترة التجريبية الافتراضية الحالية هي 3 أيام.</div>
+      </section>
 
-          <div class="content-card">
-            <div class="table-toolbar">
-              <input type="search" id="studentSearch"
-                     placeholder="ابحث باسم الطالب أو البريد الإلكتروني">
-              <button class="primary-btn" id="refreshStudents">
-                تحديث القائمة
-              </button>
-            </div>
-
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>اسم الطالب</th>
-                    <th>البريد الإلكتروني</th>
-                    <th>حالة الاشتراك</th>
-                    <th>تاريخ التسجيل</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="studentsTableBody">
-                  <tr>
-                    <td colspan="5">سيتم تحميل بيانات الطلاب عند ربط القسم.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+      <section class="admin-section" id="announcements">
+        <div class="section-heading">
+          <div><h2>الإعلانات</h2><p>إدارة الإعلانات التي تظهر للطلاب</p></div>
+          <button class="primary-btn" id="addAnnouncementBtn">+ إضافة إعلان</button>
+        </div>
+        <div class="content-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>العنوان</th><th>المحتوى</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>الإجراءات</th></tr></thead>
+              <tbody id="announcementsTableBody"><tr><td colspan="5">لا توجد إعلانات حالياً.</td></tr></tbody>
+            </table>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- المشرفون -->
-        <section class="admin-section" id="moderators">
-          <div class="section-heading">
-            <div>
-              <h2>إدارة المشرفين</h2>
-              <p>إدارة حسابات المشرفين وصلاحياتهم</p>
-            </div>
-            <button class="primary-btn" id="addModeratorBtn">
-              + إضافة مشرف
-            </button>
+      <section class="admin-section" id="audit">
+        <div class="section-heading">
+          <div><h2>سجل النشاط</h2><p>متابعة العمليات التي تتم داخل لوحة الإدارة</p></div>
+        </div>
+        <div class="content-card">
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>العملية</th><th>المورد</th><th>معرّف الهدف</th><th>التفاصيل</th><th>التاريخ</th></tr></thead>
+              <tbody id="auditTableBody"><tr><td colspan="5">لا توجد سجلات حالياً.</td></tr></tbody>
+            </table>
           </div>
+        </div>
+      </section>
 
-          <div class="content-card">
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>اسم المشرف</th>
-                    <th>البريد الإلكتروني</th>
-                    <th>الحالة</th>
-                    <th>الصلاحيات</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="moderatorsTableBody">
-                  <tr>
-                    <td colspan="5">لا توجد بيانات محملة حالياً.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+    </div>
+  </main>
+</div>
 
-        <!-- المواد -->
-        <section class="admin-section" id="subjects">
-          <div class="section-heading">
-            <div>
-              <h2>المواد الدراسية</h2>
-              <p>إدارة مواد الشهادة السودانية</p>
-            </div>
-            <button class="primary-btn" id="addSubjectBtn">
-              + إضافة مادة
-            </button>
-          </div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-          <div class="content-card">
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>اسم المادة</th>
-                    <th>الوصف</th>
-                    <th>الحالة</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="subjectsTableBody">
-                  <tr>
-                    <td colspan="4">لا توجد مواد محملة حالياً.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- الأسئلة -->
-        <section class="admin-section" id="questions">
-          <div class="section-heading">
-            <div>
-              <h2>بنك الأسئلة</h2>
-              <p>إدارة الأسئلة والخيارات والتفسيرات</p>
-            </div>
-            <button class="primary-btn" id="addQuestionBtn">
-              + إضافة سؤال
-            </button>
-          </div>
-
-          <div class="content-card">
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>السؤال</th>
-                    <th>المادة</th>
-                    <th>الصعوبة</th>
-                    <th>الحالة</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="questionsTableBody">
-                  <tr>
-                    <td colspan="5">لا توجد أسئلة محملة حالياً.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- الامتحانات السابقة -->
-        <section class="admin-section" id="previous-exams">
-          <div class="section-heading">
-            <div>
-              <h2>الامتحانات السابقة</h2>
-              <p>إدارة امتحانات السنوات السابقة والإجابات</p>
-            </div>
-            <button class="primary-btn" id="addPreviousExamBtn">
-              + إضافة امتحان
-            </button>
-          </div>
-
-          <div class="content-card">
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>عنوان الامتحان</th>
-                    <th>المادة</th>
-                    <th>السنة</th>
-                    <th>ملف الامتحان</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="previousExamsTableBody">
-                  <tr>
-                    <td colspan="5">لا توجد امتحانات محملة حالياً.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- الامتحانات التجريبية -->
-        <section class="admin-section" id="mock-exams">
-          <div class="section-heading">
-            <div>
-              <h2>الامتحانات التجريبية</h2>
-              <p>إدارة الاختبارات المحددة بزمن</p>
-            </div>
-            <button class="primary-btn" id="addMockExamBtn">
-              + إنشاء امتحان
-            </button>
-          </div>
-
-          <div class="content-card">
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>اسم الامتحان</th>
-                    <th>المدة</th>
-                    <th>الدرجة الكلية</th>
-                    <th>الحالة</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="mockExamsTableBody">
-                  <tr>
-                    <td colspan="5">لا توجد امتحانات محملة حالياً.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- الاشتراكات -->
-        <section class="admin-section" id="subscriptions">
-
-          <div class="section-heading">
-            <div>
-              <h2>إدارة الاشتراكات</h2>
-              <p>متابعة الفترات التجريبية والاشتراكات المدفوعة</p>
-            </div>
-            <button class="secondary-btn" id="refreshSubscriptions">
-              تحديث البيانات
-            </button>
-          </div>
-
-          <div class="stats-grid">
-
-            <article class="stat-card">
-              <span class="stat-label">نشطة</span>
-              <strong id="subscriptionActiveCount">—</strong>
-            </article>
-
-            <article class="stat-card">
-              <span class="stat-label">تجريبية</span>
-              <strong id="subscriptionTrialCount">—</strong>
-            </article>
-
-            <article class="stat-card">
-              <span class="stat-label">منتهية</span>
-              <strong id="subscriptionExpiredCount">—</strong>
-            </article>
-
-          </div>
-
-          <div class="content-card">
-            <div class="table-toolbar">
-              <input type="search" id="subscriptionSearch"
-                     placeholder="ابحث عن طالب">
-              <select id="subscriptionFilter">
-                <option value="all">كل الاشتراكات</option>
-                <option value="trial">تجريبي</option>
-                <option value="active">نشط</option>
-                <option value="expired">منتهي</option>
-              </select>
-            </div>
-
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الطالب</th>
-                    <th>حالة الاشتراك</th>
-                    <th>بداية الفترة</th>
-                    <th>نهاية الفترة</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="subscriptionsTableBody">
-                  <tr>
-                    <td colspan="5">
-                      ستظهر بيانات الاشتراكات بعد ربط القسم بالخدمة الخلفية.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="dashboard-note">
-            الفترة التجريبية الافتراضية الحالية هي 3 أيام.
-            لن يتم تفعيل أو تغيير أي اشتراك قبل ربط الإجراءات والتحقق من صلاحيات المدير.
-          </div>
-
-        </section>
-
-        <!-- الإعلانات -->
-        <section class="admin-section" id="announcements">
-          <div class="section-heading">
-            <div>
-              <h2>الإعلانات</h2>
-              <p>إدارة الإعلانات التي تظهر للطلاب</p>
-            </div>
-            <button class="primary-btn" id="addAnnouncementBtn">
-              + إضافة إعلان
-            </button>
-          </div>
-
-          <div class="content-card">
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>العنوان</th>
-                    <th>المحتوى</th>
-                    <th>الحالة</th>
-                    <th>تاريخ الإنشاء</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="announcementsTableBody">
-                  <tr>
-                    <td colspan="5">لا توجد إعلانات محملة حالياً.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- سجل النشاط -->
-        <section class="admin-section" id="audit">
-          <div class="section-heading">
-            <div>
-              <h2>سجل النشاط</h2>
-              <p>متابعة العمليات التي تتم داخل لوحة الإدارة</p>
-            </div>
-          </div>
-
-          <div class="content-card">
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>العملية</th>
-                    <th>المورد</th>
-                    <th>معرّف الهدف</th>
-                    <th>التفاصيل</th>
-                    <th>التاريخ</th>
-                  </tr>
-                </thead>
-                <tbody id="auditTableBody">
-                  <tr>
-                    <td colspan="5">لا توجد سجلات محملة حالياً.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
+<!-- نافذة إدارة الطالب -->
+<div class="admin-modal" id="studentModal" hidden>
+  <div class="admin-modal-card">
+    <div class="modal-heading"><h2 id="studentModalTitle">إضافة طالب</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <form id="studentForm">
+      <input type="hidden" id="studentId">
+      <label>اسم الطالب</label>
+      <input id="studentName" type="text" required maxlength="120">
+      <label>البريد الإلكتروني</label>
+      <input id="studentEmail" type="email" required>
+      <label>كلمة المرور <small id="studentPasswordHint">مطلوبة عند إنشاء الطالب</small></label>
+      <input id="studentPassword" type="password" minlength="8" autocomplete="new-password">
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">حفظ</button>
+        <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
       </div>
-    </main>
+    </form>
   </div>
+</div>
 
-  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+<!-- نافذة إضافة مشرف -->
+<div class="admin-modal" id="moderatorModal" hidden>
+  <div class="admin-modal-card">
+    <div class="modal-heading"><h2>إضافة مشرف</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <form id="moderatorForm">
+      <label>اسم المشرف</label>
+      <input id="moderatorName" type="text" required maxlength="120">
+      <label>البريد الإلكتروني</label>
+      <input id="moderatorEmail" type="email" required>
+      <label>الصلاحيات</label>
+      <div class="permission-list" id="moderatorPermissions">
+        <label><input type="checkbox" value="subjects:view"> عرض المواد</label>
+        <label><input type="checkbox" value="subjects:create"> إضافة المواد</label>
+        <label><input type="checkbox" value="subjects:update"> تعديل المواد</label>
+        <label><input type="checkbox" value="questions:view"> عرض الأسئلة</label>
+        <label><input type="checkbox" value="questions:create"> إضافة الأسئلة</label>
+        <label><input type="checkbox" value="questions:update"> تعديل الأسئلة</label>
+        <label><input type="checkbox" value="previous_exams:view"> عرض الامتحانات السابقة</label>
+        <label><input type="checkbox" value="previous_exams:create"> إضافة الامتحانات السابقة</label>
+        <label><input type="checkbox" value="mock_exams:view"> عرض الامتحانات التجريبية</label>
+        <label><input type="checkbox" value="mock_exams:create"> إنشاء الامتحانات التجريبية</label>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">إنشاء المشرف</button>
+        <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-  <script type="module" src="admin-dashboard.js"></script>
+<!-- نافذة المادة -->
+<div class="admin-modal" id="subjectModal" hidden>
+  <div class="admin-modal-card">
+    <div class="modal-heading"><h2 id="subjectModalTitle">إضافة مادة</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <form id="subjectForm">
+      <input type="hidden" id="subjectId">
+      <label>اسم المادة</label>
+      <input id="subjectName" type="text" required maxlength="120">
+      <label>الوصف</label>
+      <textarea id="subjectDescription" rows="3"></textarea>
+      <label>ترتيب العرض</label>
+      <input id="subjectOrder" type="number" min="0" value="0">
+      <label class="check-line"><input id="subjectActive" type="checkbox" checked> مادة نشطة</label>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">حفظ المادة</button>
+        <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
 
+<!-- نافذة السؤال -->
+<div class="admin-modal" id="questionModal" hidden>
+  <div class="admin-modal-card">
+    <div class="modal-heading"><h2 id="questionModalTitle">إضافة سؤال</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <form id="questionForm">
+      <input type="hidden" id="questionId">
+      <label>نص السؤال</label>
+      <textarea id="questionText" rows="4" required></textarea>
+      <label>المادة</label>
+      <select id="questionSubject" required><option value="">اختر المادة</option></select>
+      <label>نوع السؤال</label>
+      <select id="questionType" required>
+        <option value="mcq">اختيار من متعدد</option>
+        <option value="true_false">صح أو خطأ</option>
+        <option value="direct">سؤال مباشر</option>
+      </select>
+      <label>الصعوبة</label>
+      <select id="questionDifficulty">
+        <option value="easy">سهل</option>
+        <option value="medium" selected>متوسط</option>
+        <option value="hard">صعب</option>
+      </select>
+      <label>التفسير أو الإجابة</label>
+      <textarea id="questionExplanation" rows="3"></textarea>
+      <label>الخيارات</label>
+      <div id="questionOptionsContainer"></div>
+      <button type="button" class="secondary-btn" id="addQuestionOptionBtn">+ إضافة خيار</button>
+      <label class="check-line"><input id="questionRecommended" type="checkbox"> سؤال مرشح للمراجعة</label>
+      <label class="check-line"><input id="questionActive" type="checkbox" checked> سؤال نشط</label>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">حفظ السؤال</button>
+        <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة الامتحان السابق -->
+<div class="admin-modal" id="previousExamModal" hidden>
+  <div class="admin-modal-card">
+    <div class="modal-heading"><h2 id="previousExamModalTitle">إضافة امتحان سابق</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <form id="previousExamForm">
+      <input type="hidden" id="previousExamId">
+      <label>عنوان الامتحان</label>
+      <input id="previousExamTitle" type="text" required>
+      <label>المادة</label>
+      <select id="previousExamSubject" required><option value="">اختر المادة</option></select>
+      <label>السنة</label>
+      <input id="previousExamYear" type="number" min="1950" max="2100" required>
+      <label>ملف الامتحان PDF</label>
+      <input id="previousExamFile" type="file" accept="application/pdf">
+      <label>ملف الإجابة PDF (اختياري)</label>
+      <input id="previousExamAnswerFile" type="file" accept="application/pdf">
+      <p class="form-hint" id="previousExamFileHint">اختر ملف الامتحان عند الإضافة. عند التعديل، اترك الملفات فارغة للاحتفاظ بالملفات الحالية.</p>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">حفظ الامتحان</button>
+        <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة الامتحان التجريبي -->
+<div class="admin-modal" id="mockExamModal" hidden>
+  <div class="admin-modal-card">
+    <div class="modal-heading"><h2 id="mockExamModalTitle">إنشاء امتحان تجريبي</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <form id="mockExamForm">
+      <input type="hidden" id="mockExamId">
+      <label>اسم الامتحان</label>
+      <input id="mockExamTitle" type="text" required>
+      <label>الوصف</label>
+      <textarea id="mockExamDescription" rows="3"></textarea>
+      <label>مدة الامتحان بالدقائق</label>
+      <input id="mockExamDuration" type="number" min="1" max="600" value="60" required>
+      <label>الأسئلة</label>
+      <div id="mockExamQuestionsContainer"></div>
+      <p class="form-hint">حدد الأسئلة والدرجة المخصصة لكل سؤال.</p>
+      <label class="check-line"><input id="mockExamActive" type="checkbox" checked> امتحان نشط</label>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">حفظ الامتحان</button>
+        <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة الإعلان -->
+<div class="admin-modal" id="announcementModal" hidden>
+  <div class="admin-modal-card">
+    <div class="modal-heading"><h2 id="announcementModalTitle">إضافة إعلان</h2><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <form id="announcementForm">
+      <input type="hidden" id="announcementId">
+      <label>عنوان الإعلان</label>
+      <input id="announcementTitle" type="text" required>
+      <label>محتوى الإعلان</label>
+      <textarea id="announcementContent" rows="5" required></textarea>
+      <label class="check-line"><input id="announcementActive" type="checkbox" checked> إعلان نشط</label>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">حفظ الإعلان</button>
+        <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="admin-dashboard.js"></script>
 </body>
 </html>
