@@ -267,6 +267,34 @@
   }
 
 }
+/* Signup and Login Buttons */
+
+.auth-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin-top: 24px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #d6b66c, #b89445);
+  color: #171717;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.auth-button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
 
 /* ACCESSIBILITY */
 
