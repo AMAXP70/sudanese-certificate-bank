@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -310,27 +311,45 @@
       <label>البريد الإلكتروني</label>
       <input id="moderatorEmail" type="email" required>
 
-      <label>الصلاحيات</label>
+      <label>صلاحيات الأقسام</label>
+      <p class="form-hint">عند تفعيل قسم، يحصل المشرف على صلاحيات إدارة ذلك القسم بالكامل.</p>
+
       <div class="permission-list" id="moderatorPermissions">
 
-        <label><input type="checkbox" name="permissions" value="subjects:view"> عرض المواد</label>
-        <label><input type="checkbox" name="permissions" value="subjects:create"> إضافة المواد</label>
-        <label><input type="checkbox" name="permissions" value="subjects:update"> تعديل المواد</label>
+        <label>
+          <input type="checkbox" name="permissions" value="students">
+          <span>إدارة الطلاب بالكامل</span>
+        </label>
 
-        <label><input type="checkbox" name="permissions" value="questions:view"> عرض الأسئلة</label>
-        <label><input type="checkbox" name="permissions" value="questions:create"> إضافة الأسئلة</label>
-        <label><input type="checkbox" name="permissions" value="questions:update"> تعديل الأسئلة</label>
+        <label>
+          <input type="checkbox" name="permissions" value="subjects">
+          <span>إدارة المواد الدراسية بالكامل</span>
+        </label>
 
-        <label><input type="checkbox" name="permissions" value="previous_exams:view"> عرض الامتحانات السابقة</label>
-        <label><input type="checkbox" name="permissions" value="previous_exams:create"> إضافة الامتحانات السابقة</label>
+        <label>
+          <input type="checkbox" name="permissions" value="questions">
+          <span>إدارة بنك الأسئلة بالكامل</span>
+        </label>
 
-        <label><input type="checkbox" name="permissions" value="mock_exams:view"> عرض الامتحانات التجريبية</label>
-        <label><input type="checkbox" name="permissions" value="mock_exams:create"> إنشاء الامتحانات التجريبية</label>
+        <label>
+          <input type="checkbox" name="permissions" value="previous_exams">
+          <span>إدارة الامتحانات السابقة بالكامل</span>
+        </label>
+
+        <label>
+          <input type="checkbox" name="permissions" value="mock_exams">
+          <span>إدارة الامتحانات التجريبية بالكامل</span>
+        </label>
+
+        <label>
+          <input type="checkbox" name="permissions" value="subscriptions">
+          <span>إدارة الاشتراكات بالكامل</span>
+        </label>
 
       </div>
 
       <div class="modal-actions">
-        <button type="submit" class="primary-btn">إنشاء المشرف</button>
+        <button type="submit" class="primary-btn">حفظ المشرف</button>
         <button type="button" class="secondary-btn" data-close-modal>إلغاء</button>
       </div>
     </form>
