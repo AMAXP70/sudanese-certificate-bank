@@ -1,24 +1,12 @@
 
 import { supabase } from "./supabase.js";
 
-// ======================================
-// عناصر الصفحة
-// ======================================
+const ADMIN_SERVICE = "admin-service";
 
-const sidebar = document.getElementById("adminSidebar");
-const overlay = document.getElementById("sidebarOverlay");
-const menuToggle = document.getElementById("menuToggle");
-const logoutBtn = document.getElementById("logoutBtn");
+const $ = (id) => document.getElementById(id);
 
-const pageTitle = document.getElementById("pageTitle");
-const adminName = document.getElementById("adminName");
-
-const navLinks = document.querySelectorAll(".nav-link");
-const sections = document.querySelectorAll(".admin-section");
-
-// ======================================
-// أسماء الأقسام
-// ======================================
+let currentSubscriptions = [];
+let currentStudents = [];
 
 const sectionTitles = {
   overview: "الرئيسية",
@@ -34,25 +22,122 @@ const sectionTitles = {
 };
 
 // ======================================
-// إظهار القسم المطلوب
+// أدوات مساعدة
+// ======================================
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString("ar", {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+}
+
+function showMessage(message) {
+  alert(message);
+}
+
+function setLoading(id, message = "جارٍ التحميل...") {
+  const element = $(id);
+  if (!element) return;
+
+  element.innerHTML = `
+    <tr>
+      <td colspan="8">${escapeHTML(message)}</td>
+    </tr>
+  `;
+}
+
+function setError(id, message) {
+  const element = $(id);
+  if (!element) return;
+
+  element.innerHTML = `
+    <tr>
+      <td colspan="8" style="color:#e16b6b">
+        ${escapeHTML(message)}
+      </td>
+    </tr>
+  `;
+}
+
+// ======================================
+// الاتصال بالخدمة الخلفية
+// ======================================
+
+async function adminAction(action, payload = {}) {
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  const token = sessionData?.session?.access_token;
+
+  if (sessionError || !token) {
+    throw new Error("انتهت جلسة الدخول. سجل الدخول مرة أخرى.");
+  }
+
+  const { data, error } = await supabase.functions.invoke(
+    ADMIN_SERVICE,
+    {
+      body: {
+        action,
+        ...payload
+      }
+    }
+  );
+
+  if (error) {
+    console.error("Admin service error:", error);
+
+    const serverMessage =
+      data?.error ||
+      error.message ||
+      "تعذر الاتصال بالخدمة.";
+
+    throw new Error(serverMessage);
+  }
+
+  if (!data?.success) {
+    throw new Error(data?.error || "فشلت العملية.");
+  }
+
+  return data.data;
+}
+
+// ======================================
+// التنقل بين الأقسام
 // ======================================
 
 function showSection(sectionId) {
-  const targetSection = document.getElementById(sectionId);
+  if (!sectionTitles[sectionId]) return;
 
-  if (!targetSection || !sectionTitles[sectionId]) {
-    return;
-  }
+  const section = $(sectionId);
+  if (!section) return;
 
-  sections.forEach(section => {
-    section.classList.remove("active");
+  document.querySelectorAll(".admin-section").forEach(item => {
+    item.classList.remove("active");
   });
 
-  navLinks.forEach(link => {
-    link.classList.remove("active");
+  document.querySelectorAll(".nav-link").forEach(item => {
+    item.classList.remove("active");
   });
 
-  targetSection.classList.add("active");
+  section.classList.add("active");
 
   const activeLink = document.querySelector(
     `.nav-link[data-section="${sectionId}"]`
@@ -62,30 +147,26 @@ function showSection(sectionId) {
     activeLink.classList.add("active");
   }
 
-  pageTitle.textContent = sectionTitles[sectionId];
+  $("pageTitle").textContent = sectionTitles[sectionId];
 
   closeSidebar();
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  if (sectionId === "students") loadStudents();
+  if (sectionId === "moderators") loadModerators();
+  if (sectionId === "subjects") loadSubjects();
+  if (sectionId === "questions") loadQuestions();
+  if (sectionId === "previous-exams") loadPreviousExams();
+  if (sectionId === "mock-exams") loadMockExams();
+  if (sectionId === "subscriptions") loadSubscriptions();
+  if (sectionId === "announcements") loadAnnouncements();
+  if (sectionId === "audit") loadAuditLogs();
 }
 
-// ======================================
-// التنقل بين الأقسام
-// ======================================
-
-navLinks.forEach(link => {
+document.querySelectorAll(".nav-link").forEach(link => {
   link.addEventListener("click", () => {
-    const sectionId = link.dataset.section;
-    showSection(sectionId);
+    showSection(link.dataset.section);
   });
 });
-
-// ======================================
-// أزرار الانتقال السريع
-// ======================================
 
 document.querySelectorAll("[data-go]").forEach(button => {
   button.addEventListener("click", () => {
@@ -94,38 +175,39 @@ document.querySelectorAll("[data-go]").forEach(button => {
 });
 
 // ======================================
-// القائمة الجانبية للهاتف
+// القائمة الجانبية
 // ======================================
 
+const sidebar = $("adminSidebar");
+const overlay = $("sidebarOverlay");
+
 function openSidebar() {
-  sidebar.classList.add("open");
-  overlay.classList.add("show");
+  sidebar?.classList.add("open");
+  overlay?.classList.add("show");
 }
 
 function closeSidebar() {
-  sidebar.classList.remove("open");
-  overlay.classList.remove("show");
+  sidebar?.classList.remove("open");
+  overlay?.classList.remove("show");
 }
 
-if (menuToggle) {
-  menuToggle.addEventListener("click", () => {
-    if (sidebar.classList.contains("open")) {
-      closeSidebar();
-    } else {
-      openSidebar();
-    }
-  });
-}
+$("menuToggle")?.addEventListener("click", () => {
+  if (sidebar?.classList.contains("open")) {
+    closeSidebar();
+  } else {
+    openSidebar();
+  }
+});
 
-if (overlay) {
-  overlay.addEventListener("click", closeSidebar);
-}
+overlay?.addEventListener("click", closeSidebar);
 
 // ======================================
 // التحقق من المدير
 // ======================================
 
 async function verifyAdmin() {
+  document.body.style.visibility = "hidden";
+
   try {
     const {
       data: { user },
@@ -137,49 +219,14 @@ async function verifyAdmin() {
       return false;
     }
 
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile, error } = await supabase
       .from("profiles")
-      .select("id, full_name, email, role")
+      .select("id,full_name,email,role")
       .eq("id", user.id)
       .maybeSingle();
 
-    if (profileError) {
-      console.error("Profile verification error:", profileError);
-
-      document.body.innerHTML = `
-        <div style="
-          min-height:100vh;
-          display:grid;
-          place-items:center;
-          background:#111;
-          color:#fff;
-          font-family:Arial,sans-serif;
-          padding:20px;
-          text-align:center;
-          direction:rtl;
-        ">
-          <div>
-            <h2 style="color:#d6ad55;margin-bottom:12px">
-              تعذر التحقق من صلاحيات الحساب
-            </h2>
-            <p>يرجى التأكد من إعدادات قاعدة البيانات ثم المحاولة مجدداً.</p>
-            <button onclick="location.replace('login.html')"
-              style="
-                margin-top:20px;
-                padding:12px 22px;
-                border:0;
-                border-radius:8px;
-                background:#d6ad55;
-                color:#111;
-                cursor:pointer;
-              ">
-              العودة لتسجيل الدخول
-            </button>
-          </div>
-        </div>
-      `;
-
-      return false;
+    if (error) {
+      throw new Error("تعذر التحقق من صلاحيات الحساب.");
     }
 
     if (!profile || profile.role !== "admin") {
@@ -188,7 +235,7 @@ async function verifyAdmin() {
       return false;
     }
 
-    adminName.textContent =
+    $("adminName").textContent =
       profile.full_name || "مدير المنصة";
 
     document.body.style.visibility = "visible";
@@ -196,8 +243,35 @@ async function verifyAdmin() {
     return true;
 
   } catch (error) {
-    console.error("Admin verification error:", error);
-    window.location.replace("login.html");
+    console.error(error);
+
+    document.body.style.visibility = "visible";
+
+    document.body.innerHTML = `
+      <div style="
+        min-height:100vh;
+        display:grid;
+        place-items:center;
+        background:#111;
+        color:#fff;
+        padding:25px;
+        text-align:center;
+        direction:rtl;
+        font-family:Arial,sans-serif;
+      ">
+        <div>
+          <h2 style="color:#d6ad55">
+            تعذر التحقق من الحساب
+          </h2>
+          <p>${escapeHTML(error.message)}</p>
+          <button onclick="location.replace('login.html')"
+            style="padding:12px 20px;margin-top:15px">
+            العودة لتسجيل الدخول
+          </button>
+        </div>
+      </div>
+    `;
+
     return false;
   }
 }
@@ -206,45 +280,625 @@ async function verifyAdmin() {
 // تسجيل الخروج
 // ======================================
 
-if (logoutBtn) {
-  logoutBtn.addEventListener("click", async () => {
-    const confirmed = window.confirm(
-      "هل تريد تسجيل الخروج من لوحة الإدارة؟"
-    );
+$("logoutBtn")?.addEventListener("click", async () => {
+  if (!confirm("هل تريد تسجيل الخروج؟")) return;
 
-    if (!confirmed) return;
+  const button = $("logoutBtn");
+  button.disabled = true;
 
-    logoutBtn.disabled = true;
-    logoutBtn.textContent = "جارٍ تسجيل الخروج...";
-
+  try {
     const { error } = await supabase.auth.signOut();
 
-    if (error) {
-      console.error("Logout error:", error);
-
-      logoutBtn.disabled = false;
-      logoutBtn.textContent = "⇥ تسجيل الخروج";
-
-      alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
-      return;
-    }
+    if (error) throw error;
 
     window.location.replace("login.html");
-  });
+
+  } catch (error) {
+    console.error(error);
+    showMessage("تعذر تسجيل الخروج.");
+    button.disabled = false;
+  }
+});
+
+// ======================================
+// تحميل الإحصائيات
+// ======================================
+
+async function loadReports() {
+  try {
+    const report = await adminAction("get_reports");
+
+    $("totalStudents").textContent =
+      report.total_students ?? 0;
+
+    $("totalSubjects").textContent =
+      report.total_subjects ?? 0;
+
+    $("totalQuestions").textContent =
+      report.total_questions ?? 0;
+
+    $("activeSubscriptions").textContent =
+      report.subscriptions?.active ?? 0;
+
+    $("trialSubscriptions").textContent =
+      report.subscriptions?.trial ?? 0;
+
+    $("expiredSubscriptions").textContent =
+      report.subscriptions?.expired ?? 0;
+
+    $("subscriptionActiveCount").textContent =
+      report.subscriptions?.active ?? 0;
+
+    $("subscriptionTrialCount").textContent =
+      report.subscriptions?.trial ?? 0;
+
+    $("subscriptionExpiredCount").textContent =
+      report.subscriptions?.expired ?? 0;
+
+  } catch (error) {
+    console.error("Reports:", error);
+  }
 }
 
 // ======================================
-// تشغيل الصفحة
+// الطلاب
+// ======================================
+
+async function loadStudents() {
+  setLoading("studentsTableBody");
+
+  try {
+    currentStudents = await adminAction("list_students");
+
+    renderStudents(currentStudents);
+
+  } catch (error) {
+    console.error(error);
+    setError("studentsTableBody", error.message);
+  }
+}
+
+function renderStudents(students) {
+  const body = $("studentsTableBody");
+  if (!body) return;
+
+  if (!students?.length) {
+    body.innerHTML = `
+      <tr><td colspan="5">لا يوجد طلاب حالياً.</td></tr>
+    `;
+    return;
+  }
+
+  body.innerHTML = students.map(student => `
+    <tr>
+      <td>${escapeHTML(student.full_name)}</td>
+      <td>${escapeHTML(student.email)}</td>
+      <td>طالب</td>
+      <td>${formatDate(student.created_at)}</td>
+      <td>${escapeHTML(student.id.slice(0, 8))}</td>
+    </tr>
+  `).join("");
+}
+
+$("studentSearch")?.addEventListener("input", event => {
+  const term = event.target.value.trim().toLowerCase();
+
+  const filtered = currentStudents.filter(student => {
+    return (
+      String(student.full_name || "").toLowerCase().includes(term) ||
+      String(student.email || "").toLowerCase().includes(term)
+    );
+  });
+
+  renderStudents(filtered);
+});
+
+$("refreshStudents")?.addEventListener("click", loadStudents);
+
+// ======================================
+// المشرفون
+// ======================================
+
+async function loadModerators() {
+  setLoading("moderatorsTableBody");
+
+  try {
+    const moderators = await adminAction("list_moderators");
+
+    const body = $("moderatorsTableBody");
+
+    if (!moderators?.length) {
+      body.innerHTML = `
+        <tr><td colspan="5">لا يوجد مشرفون حالياً.</td></tr>
+      `;
+      return;
+    }
+
+    body.innerHTML = moderators.map(moderator => {
+      const profile = moderator.profiles || {};
+      const permissions = moderator.permissions || [];
+
+      return `
+        <tr>
+          <td>${escapeHTML(profile.full_name)}</td>
+          <td>${escapeHTML(profile.email)}</td>
+          <td>${moderator.is_active ? "نشط" : "معطل"}</td>
+          <td>${permissions.length}</td>
+          <td>${escapeHTML(moderator.id.slice(0, 8))}</td>
+        </tr>
+      `;
+    }).join("");
+
+    $("totalModerators").textContent = moderators.length;
+
+  } catch (error) {
+    console.error(error);
+    setError("moderatorsTableBody", error.message);
+  }
+}
+
+// ======================================
+// المواد الدراسية
+// ======================================
+
+async function loadSubjects() {
+  setLoading("subjectsTableBody");
+
+  try {
+    const subjects = await adminAction("list_subjects");
+
+    const body = $("subjectsTableBody");
+
+    if (!subjects?.length) {
+      body.innerHTML = `
+        <tr><td colspan="4">لا توجد مواد دراسية حالياً.</td></tr>
+      `;
+      return;
+    }
+
+    body.innerHTML = subjects.map(subject => `
+      <tr>
+        <td>${escapeHTML(subject.name)}</td>
+        <td>${escapeHTML(subject.description)}</td>
+        <td>${subject.is_active ? "نشطة" : "غير نشطة"}</td>
+        <td>${escapeHTML(subject.id.slice(0, 8))}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    setError("subjectsTableBody", error.message);
+  }
+}
+
+// ======================================
+// الأسئلة
+// ======================================
+
+async function loadQuestions() {
+  setLoading("questionsTableBody");
+
+  try {
+    const questions = await adminAction("list_questions");
+
+    const body = $("questionsTableBody");
+
+    if (!questions?.length) {
+      body.innerHTML = `
+        <tr><td colspan="5">لا توجد أسئلة حالياً.</td></tr>
+      `;
+      return;
+    }
+
+    body.innerHTML = questions.map(question => `
+      <tr>
+        <td>${escapeHTML(question.question_text)}</td>
+        <td>${escapeHTML(question.subject_id)}</td>
+        <td>${escapeHTML(question.difficulty)}</td>
+        <td>${question.is_active ? "نشط" : "غير نشط"}</td>
+        <td>${escapeHTML(question.id.slice(0, 8))}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    setError("questionsTableBody", error.message);
+  }
+}
+
+// ======================================
+// الامتحانات السابقة
+// ======================================
+
+async function loadPreviousExams() {
+  setLoading("previousExamsTableBody");
+
+  try {
+    const exams = await adminAction("list_previous_exams");
+
+    const body = $("previousExamsTableBody");
+
+    if (!exams?.length) {
+      body.innerHTML = `
+        <tr><td colspan="5">لا توجد امتحانات سابقة حالياً.</td></tr>
+      `;
+      return;
+    }
+
+    body.innerHTML = exams.map(exam => `
+      <tr>
+        <td>${escapeHTML(exam.title)}</td>
+        <td>${escapeHTML(exam.subject_id)}</td>
+        <td>${escapeHTML(exam.exam_year)}</td>
+        <td>متاح في التخزين</td>
+        <td>${escapeHTML(exam.id.slice(0, 8))}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    setError("previousExamsTableBody", error.message);
+  }
+}
+
+// ======================================
+// الامتحانات التجريبية
+// ======================================
+
+async function loadMockExams() {
+  setLoading("mockExamsTableBody");
+
+  try {
+    const exams = await adminAction("list_mock_exams");
+
+    const body = $("mockExamsTableBody");
+
+    if (!exams?.length) {
+      body.innerHTML = `
+        <tr><td colspan="5">لا توجد امتحانات تجريبية حالياً.</td></tr>
+      `;
+      return;
+    }
+
+    body.innerHTML = exams.map(exam => `
+      <tr>
+        <td>${escapeHTML(exam.title)}</td>
+        <td>${escapeHTML(exam.duration_minutes)} دقيقة</td>
+        <td>${escapeHTML(exam.total_marks ?? 0)}</td>
+        <td>${exam.is_active ? "نشط" : "غير نشط"}</td>
+        <td>${escapeHTML(exam.id.slice(0, 8))}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    setError("mockExamsTableBody", error.message);
+  }
+}
+
+// ======================================
+// الاشتراكات
+// ======================================
+
+function subscriptionState(subscription) {
+  const now = Date.now();
+
+  if (subscription.status === "cancelled") {
+    return {
+      key: "cancelled",
+      label: "ملغى"
+    };
+  }
+
+  if (
+    subscription.status === "trial" &&
+    subscription.trial_ends_at &&
+    new Date(subscription.trial_ends_at).getTime() > now
+  ) {
+    return {
+      key: "trial",
+      label: "فترة تجريبية"
+    };
+  }
+
+  if (
+    subscription.status === "active" &&
+    subscription.subscription_ends_at &&
+    new Date(subscription.subscription_ends_at).getTime() > now
+  ) {
+    return {
+      key: "active",
+      label: "نشط"
+    };
+  }
+
+  return {
+    key: "expired",
+    label: "منتهي"
+  };
+}
+
+async function loadSubscriptions() {
+  setLoading("subscriptionsTableBody");
+
+  try {
+    currentSubscriptions = await adminAction(
+      "list_subscriptions"
+    );
+
+    renderSubscriptions(currentSubscriptions);
+    updateSubscriptionCounts(currentSubscriptions);
+
+  } catch (error) {
+    console.error(error);
+    setError("subscriptionsTableBody", error.message);
+  }
+}
+
+function updateSubscriptionCounts(subscriptions) {
+  let trial = 0;
+  let active = 0;
+  let expired = 0;
+
+  subscriptions.forEach(subscription => {
+    const state = subscriptionState(subscription);
+
+    if (state.key === "trial") trial++;
+    if (state.key === "active") active++;
+    if (state.key === "expired") expired++;
+  });
+
+  $("subscriptionActiveCount").textContent = active;
+  $("subscriptionTrialCount").textContent = trial;
+  $("subscriptionExpiredCount").textContent = expired;
+
+  $("activeSubscriptions").textContent = active;
+  $("trialSubscriptions").textContent = trial;
+  $("expiredSubscriptions").textContent = expired;
+}
+
+function renderSubscriptions(subscriptions) {
+  const body = $("subscriptionsTableBody");
+  if (!body) return;
+
+  const term = $("subscriptionSearch")?.value
+    ?.trim()
+    .toLowerCase() || "";
+
+  const filter = $("subscriptionFilter")?.value || "all";
+
+  const filtered = subscriptions.filter(subscription => {
+    const profile = subscription.profiles || {};
+
+    const name = String(profile.full_name || "").toLowerCase();
+    const email = String(profile.email || "").toLowerCase();
+
+    const state = subscriptionState(subscription);
+
+    const matchesSearch =
+      name.includes(term) || email.includes(term);
+
+    const matchesFilter =
+      filter === "all" || state.key === filter;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  if (!filtered.length) {
+    body.innerHTML = `
+      <tr><td colspan="5">لا توجد اشتراكات مطابقة.</td></tr>
+    `;
+    return;
+  }
+
+  body.innerHTML = filtered.map(subscription => {
+    const profile = subscription.profiles || {};
+    const state = subscriptionState(subscription);
+
+    const startDate =
+      state.key === "trial"
+        ? subscription.trial_started_at
+        : subscription.created_at;
+
+    const endDate =
+      state.key === "trial"
+        ? subscription.trial_ends_at
+        : subscription.subscription_ends_at;
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(profile.full_name || "طالب")}</strong>
+          <br>
+          <small>${escapeHTML(profile.email || "")}</small>
+        </td>
+
+        <td>${escapeHTML(state.label)}</td>
+
+        <td>${formatDate(startDate)}</td>
+
+        <td>${formatDate(endDate)}</td>
+
+        <td>
+          <button
+            class="secondary-btn subscription-action"
+            data-action="activate"
+            data-student="${escapeHTML(subscription.student_id)}">
+            تفعيل 30 يوماً
+          </button>
+
+          <button
+            class="secondary-btn subscription-action"
+            data-action="extend"
+            data-student="${escapeHTML(subscription.student_id)}">
+            تجديد 30 يوماً
+          </button>
+
+          <button
+            class="secondary-btn subscription-action"
+            data-action="cancel"
+            data-student="${escapeHTML(subscription.student_id)}">
+            إلغاء
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+$("subscriptionSearch")?.addEventListener("input", () => {
+  renderSubscriptions(currentSubscriptions);
+});
+
+$("subscriptionFilter")?.addEventListener("change", () => {
+  renderSubscriptions(currentSubscriptions);
+});
+
+$("refreshSubscriptions")?.addEventListener(
+  "click",
+  loadSubscriptions
+);
+
+// تنفيذ إجراءات الاشتراك
+$("subscriptionsTableBody")?.addEventListener(
+  "click",
+  async event => {
+    const button = event.target.closest(
+      ".subscription-action"
+    );
+
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const studentId = button.dataset.student;
+
+    const messages = {
+      activate: "هل تريد تفعيل اشتراك هذا الطالب لمدة 30 يوماً؟",
+      extend: "هل تريد تمديد اشتراك هذا الطالب 30 يوماً؟",
+      cancel: "هل تريد إلغاء اشتراك هذا الطالب؟"
+    };
+
+    if (!confirm(messages[action])) return;
+
+    button.disabled = true;
+
+    try {
+      const actionNames = {
+        activate: "activate_subscription",
+        extend: "extend_subscription",
+        cancel: "cancel_subscription"
+      };
+
+      await adminAction(actionNames[action], {
+        student_id: studentId,
+        days: 30
+      });
+
+      showMessage("تم تنفيذ العملية بنجاح.");
+
+      await loadSubscriptions();
+      await loadReports();
+
+    } catch (error) {
+      console.error(error);
+      showMessage(error.message);
+      button.disabled = false;
+    }
+  }
+);
+
+// ======================================
+// الإعلانات
+// ======================================
+
+async function loadAnnouncements() {
+  setLoading("announcementsTableBody");
+
+  try {
+    const announcements = await adminAction(
+      "list_announcements"
+    );
+
+    const body = $("announcementsTableBody");
+
+    if (!announcements?.length) {
+      body.innerHTML = `
+        <tr><td colspan="5">لا توجد إعلانات حالياً.</td></tr>
+      `;
+      return;
+    }
+
+    body.innerHTML = announcements.map(item => `
+      <tr>
+        <td>${escapeHTML(item.title)}</td>
+        <td>${escapeHTML(item.content)}</td>
+        <td>${item.is_active ? "نشط" : "غير نشط"}</td>
+        <td>${formatDate(item.created_at)}</td>
+        <td>${escapeHTML(item.id.slice(0, 8))}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    setError("announcementsTableBody", error.message);
+  }
+}
+
+// ======================================
+// سجل النشاط
+// ======================================
+
+async function loadAuditLogs() {
+  setLoading("auditTableBody");
+
+  try {
+    const logs = await adminAction("list_audit_logs", {
+      limit: 100
+    });
+
+    const body = $("auditTableBody");
+
+    if (!logs?.length) {
+      body.innerHTML = `
+        <tr><td colspan="5">لا توجد سجلات حالياً.</td></tr>
+      `;
+      return;
+    }
+
+    body.innerHTML = logs.map(log => `
+      <tr>
+        <td>${escapeHTML(log.action)}</td>
+        <td>${escapeHTML(log.resource)}</td>
+        <td>${escapeHTML(log.target_id || "—")}</td>
+        <td>${escapeHTML(JSON.stringify(log.details || {}))}</td>
+        <td>${formatDate(log.created_at)}</td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    setError("auditTableBody", error.message);
+  }
+}
+
+// ======================================
+// أزرار التحديث
+// ======================================
+
+$("refreshStudents")?.addEventListener("click", loadStudents);
+
+// ======================================
+// تشغيل لوحة الإدارة
 // ======================================
 
 async function initializeAdminDashboard() {
-  document.body.style.visibility = "hidden";
+  const allowed = await verifyAdmin();
 
-  const isAdmin = await verifyAdmin();
-
-  if (!isAdmin) return;
+  if (!allowed) return;
 
   showSection("overview");
+
+  await loadReports();
 }
 
 initializeAdminDashboard();
