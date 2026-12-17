@@ -306,10 +306,28 @@ $("logoutBtn")?.addEventListener("click", async () => {
 
 async function loadReports() {
   try {
-    const report = await adminAction("get_reports");
+    const [report, students, subscriptions] = await Promise.all([
+      adminAction("get_reports"),
+      adminAction("list_students"),
+      adminAction("list_subscriptions")
+    ]);
+
+    currentStudents = Array.isArray(students) ? students : [];
+
+    const studentIds = new Set(
+      currentStudents
+        .map(student => student.id)
+        .filter(Boolean)
+    );
+
+    const studentSubscriptions = (
+      Array.isArray(subscriptions) ? subscriptions : []
+    ).filter(subscription =>
+      studentIds.has(subscription.student_id)
+    );
 
     $("totalStudents").textContent =
-      report.total_students ?? 0;
+      report.total_students ?? currentStudents.length;
 
     $("totalSubjects").textContent =
       report.total_subjects ?? 0;
@@ -317,23 +335,7 @@ async function loadReports() {
     $("totalQuestions").textContent =
       report.total_questions ?? 0;
 
-    $("activeSubscriptions").textContent =
-      report.subscriptions?.active ?? 0;
-
-    $("trialSubscriptions").textContent =
-      report.subscriptions?.trial ?? 0;
-
-    $("expiredSubscriptions").textContent =
-      report.subscriptions?.expired ?? 0;
-
-    $("subscriptionActiveCount").textContent =
-      report.subscriptions?.active ?? 0;
-
-    $("subscriptionTrialCount").textContent =
-      report.subscriptions?.trial ?? 0;
-
-    $("subscriptionExpiredCount").textContent =
-      report.subscriptions?.expired ?? 0;
+    updateSubscriptionCounts(studentSubscriptions);
 
   } catch (error) {
     console.error("Reports:", error);
@@ -349,6 +351,10 @@ async function loadStudents() {
 
   try {
     currentStudents = await adminAction("list_students");
+
+    if (!Array.isArray(currentStudents)) {
+      currentStudents = [];
+    }
 
     renderStudents(currentStudents);
 
@@ -375,7 +381,7 @@ function renderStudents(students) {
       <td>${escapeHTML(student.email)}</td>
       <td>طالب</td>
       <td>${formatDate(student.created_at)}</td>
-      <td>${escapeHTML(student.id.slice(0, 8))}</td>
+      <td>${escapeHTML(String(student.id || "").slice(0, 8))}</td>
     </tr>
   `).join("");
 }
@@ -622,8 +628,23 @@ async function loadSubscriptions() {
   setLoading("subscriptionsTableBody");
 
   try {
-    currentSubscriptions = await adminAction(
-      "list_subscriptions"
+    const [subscriptions, students] = await Promise.all([
+      adminAction("list_subscriptions"),
+      adminAction("list_students")
+    ]);
+
+    currentStudents = Array.isArray(students) ? students : [];
+
+    const studentIds = new Set(
+      currentStudents
+        .map(student => student.id)
+        .filter(Boolean)
+    );
+
+    currentSubscriptions = (
+      Array.isArray(subscriptions) ? subscriptions : []
+    ).filter(subscription =>
+      studentIds.has(subscription.student_id)
     );
 
     renderSubscriptions(currentSubscriptions);
@@ -648,13 +669,29 @@ function updateSubscriptionCounts(subscriptions) {
     if (state.key === "expired") expired++;
   });
 
-  $("subscriptionActiveCount").textContent = active;
-  $("subscriptionTrialCount").textContent = trial;
-  $("subscriptionExpiredCount").textContent = expired;
+  if ($("subscriptionActiveCount")) {
+    $("subscriptionActiveCount").textContent = active;
+  }
 
-  $("activeSubscriptions").textContent = active;
-  $("trialSubscriptions").textContent = trial;
-  $("expiredSubscriptions").textContent = expired;
+  if ($("subscriptionTrialCount")) {
+    $("subscriptionTrialCount").textContent = trial;
+  }
+
+  if ($("subscriptionExpiredCount")) {
+    $("subscriptionExpiredCount").textContent = expired;
+  }
+
+  if ($("activeSubscriptions")) {
+    $("activeSubscriptions").textContent = active;
+  }
+
+  if ($("trialSubscriptions")) {
+    $("trialSubscriptions").textContent = trial;
+  }
+
+  if ($("expiredSubscriptions")) {
+    $("expiredSubscriptions").textContent = expired;
+  }
 }
 
 function renderSubscriptions(subscriptions) {
@@ -686,7 +723,7 @@ function renderSubscriptions(subscriptions) {
 
   if (!filtered.length) {
     body.innerHTML = `
-      <tr><td colspan="5">لا توجد اشتراكات مطابقة.</td></tr>
+      <tr><td colspan="5">لا توجد اشتراكات طلاب مطابقة.</td></tr>
     `;
     return;
   }
@@ -759,7 +796,10 @@ $("refreshSubscriptions")?.addEventListener(
   loadSubscriptions
 );
 
+// ======================================
 // تنفيذ إجراءات الاشتراك
+// ======================================
+
 $("subscriptionsTableBody")?.addEventListener(
   "click",
   async event => {
@@ -772,11 +812,22 @@ $("subscriptionsTableBody")?.addEventListener(
     const action = button.dataset.action;
     const studentId = button.dataset.student;
 
+    const isStudent = currentStudents.some(
+      student => student.id === studentId
+    );
+
+    if (!isStudent) {
+      showMessage("لا يمكن تنفيذ الاشتراك إلا لحساب طالب.");
+      return;
+    }
+
     const messages = {
       activate: "هل تريد تفعيل اشتراك هذا الطالب لمدة 30 يوماً؟",
       extend: "هل تريد تمديد اشتراك هذا الطالب 30 يوماً؟",
       cancel: "هل تريد إلغاء اشتراك هذا الطالب؟"
     };
+
+    if (!messages[action]) return;
 
     if (!confirm(messages[action])) return;
 
@@ -880,12 +931,6 @@ async function loadAuditLogs() {
     setError("auditTableBody", error.message);
   }
 }
-
-// ======================================
-// أزرار التحديث
-// ======================================
-
-$("refreshStudents")?.addEventListener("click", loadStudents);
 
 // ======================================
 // تشغيل لوحة الإدارة
