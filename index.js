@@ -13,6 +13,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const sideLinks = document.querySelectorAll(".side-link");
 
   // ===============================
+  // HIDE PROTECTED LINKS BY DEFAULT
+  // ===============================
+
+  const adminLink = document.querySelector(
+    '.side-link[href="admin-dashboard.html"]'
+  );
+
+  const moderatorLink = document.querySelector(
+    '.side-link[href="supervisor-dashboard.html"]'
+  );
+
+  if (adminLink) adminLink.hidden = true;
+  if (moderatorLink) moderatorLink.hidden = true;
+
+  // لن نُظهر روابط الإدارة أو المشرف
+  // إلا بعد ربط تسجيل الدخول والتحقق من الصلاحيات.
+
+  // ===============================
   // FOOTER YEAR
   // ===============================
 
@@ -29,12 +47,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   function openMenu() {
-
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.add("open");
     menuOverlay.classList.add("show");
-
     document.body.classList.add("menu-open");
 
     sideMenu.setAttribute("aria-hidden", "false");
@@ -43,7 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
       menuToggle.setAttribute("aria-expanded", "true");
       menuToggle.setAttribute("aria-label", "إغلاق القائمة");
     }
-
   }
 
   // ===============================
@@ -51,12 +66,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   function closeMenu() {
-
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.remove("open");
     menuOverlay.classList.remove("show");
-
     document.body.classList.remove("menu-open");
 
     sideMenu.setAttribute("aria-hidden", "true");
@@ -65,7 +78,6 @@ document.addEventListener("DOMContentLoaded", () => {
       menuToggle.setAttribute("aria-expanded", "false");
       menuToggle.setAttribute("aria-label", "فتح القائمة");
     }
-
   }
 
   // ===============================
@@ -74,7 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (menuToggle) {
     menuToggle.addEventListener("click", () => {
-
       const isOpen = sideMenu?.classList.contains("open");
 
       if (isOpen) {
@@ -82,7 +93,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         openMenu();
       }
-
     });
   }
 
@@ -99,9 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   sideLinks.forEach((link) => {
-
     link.addEventListener("click", () => {
-
       closeMenu();
 
       sideLinks.forEach((item) => {
@@ -109,9 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       link.classList.add("active");
-
     });
-
   });
 
   // ===============================
@@ -119,11 +125,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   document.addEventListener("keydown", (event) => {
-
     if (event.key === "Escape") {
       closeMenu();
     }
-
   });
 
   // ===============================
@@ -131,33 +135,28 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===============================
 
   window.addEventListener("resize", () => {
-
     if (window.innerWidth > 650) {
       closeMenu();
     }
-
   });
 
   // ===============================
   // ACTIVE LINK ON PAGE LOAD
   // ===============================
 
-  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const currentPage =
+    window.location.pathname.split("/").pop() || "index.html";
 
   sideLinks.forEach((link) => {
-
     const linkPage = link.getAttribute("href")?.split("#")[0];
 
-    if (linkPage && linkPage === currentPage) {
-
+    if (linkPage && linkPage === currentPage && !link.hidden) {
       sideLinks.forEach((item) => {
         item.classList.remove("active");
       });
 
       link.classList.add("active");
-
     }
-
   });
 
 });
