@@ -29,10 +29,7 @@ body {
   min-height: 100vh;
 }
 
-button,
-input,
-select,
-textarea {
+button, input, select, textarea {
   font: inherit;
 }
 
@@ -414,9 +411,7 @@ a {
   margin-bottom: 20px;
 }
 
-input,
-select,
-textarea {
+input, select, textarea {
   background: #151515;
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -426,13 +421,12 @@ textarea {
   min-width: 0;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+input:focus, select:focus, textarea:focus {
   border-color: var(--gold);
 }
 
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: #777;
 }
 
@@ -488,6 +482,7 @@ tbody tr:last-child td {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  transition: .2s;
 }
 
 .primary-btn {
@@ -497,6 +492,7 @@ tbody tr:last-child td {
 
 .primary-btn:hover {
   filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
 .secondary-btn {
@@ -505,10 +501,264 @@ tbody tr:last-child td {
   color: var(--gold-light);
 }
 
+.secondary-btn:hover {
+  border-color: var(--gold);
+}
+
 .text-action {
   background: transparent;
   color: var(--gold);
   padding: 8px;
+}
+
+.danger-btn {
+  background: rgba(225, 107, 107, .1);
+  border: 1px solid rgba(225, 107, 107, .35);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.success-btn {
+  background: rgba(101, 185, 138, .1);
+  border: 1px solid rgba(101, 185, 138, .35);
+  color: var(--success);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* النوافذ المنبثقة */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, .78);
+  backdrop-filter: blur(5px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #1b1b1b;
+  border: 1px solid rgba(214, 173, 85, .35);
+  border-radius: 17px;
+  padding: 25px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .6);
+  animation: modalAppear .2s ease;
+}
+
+@keyframes modalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  color: var(--gold-light);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.modal-close {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  background: #292929;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--danger);
+  font-size: 21px;
+}
+
+.modal-close:hover {
+  background: rgba(225, 107, 107, .12);
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label {
+  color: #ddd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: #141414;
+  border: 1px solid #393939;
+  border-radius: 9px;
+  padding: 12px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.8;
+}
+
+.form-group input[type="file"] {
+  padding: 10px;
+  color: var(--muted);
+}
+
+.form-group input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--gold);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ddd;
+  font-size: 12px;
+}
+
+.form-help {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: 18px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-actions button {
+  min-width: 105px;
+}
+
+/* حقول الخيارات والصلاحيات */
+
+.options-container,
+.permissions-container,
+.exam-questions-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #151515;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.option-row,
+.exam-question-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.option-row input[type="text"],
+.exam-question-row input {
+  flex: 1;
+}
+
+.option-row label {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.remove-option-btn {
+  background: rgba(225, 107, 107, .1);
+  border: 1px solid rgba(225, 107, 107, .3);
+  color: var(--danger);
+  border-radius: 7px;
+  padding: 8px 11px;
+}
+
+.add-option-btn {
+  align-self: flex-start;
+  background: rgba(214, 173, 85, .1);
+  border: 1px dashed rgba(214, 173, 85, .5);
+  color: var(--gold-light);
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 12px;
+}
+
+/* شارات الحالة */
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.status-active {
+  background: rgba(101, 185, 138, .12);
+  color: var(--success);
+}
+
+.status-inactive {
+  background: rgba(225, 107, 107, .12);
+  color: var(--danger);
+}
+
+.status-pending {
+  background: rgba(214, 173, 85, .12);
+  color: var(--gold-light);
 }
 
 /* الملاحظات */
@@ -645,6 +895,20 @@ tbody tr:last-child td {
     flex-basis: 100%;
   }
 
+  .modal {
+    padding: 10px;
+    align-items: center;
+  }
+
+  .modal-content {
+    padding: 18px;
+    max-height: 94vh;
+  }
+
+  .modal-header h2 {
+    font-size: 16px;
+  }
+
   .sidebar-overlay.show {
     display: block;
     position: fixed;
@@ -682,5 +946,17 @@ tbody tr:last-child td {
 
   .section-heading {
     align-items: flex-start;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions button {
+    width: 100%;
+  }
+
+  .option-row {
+    align-items: stretch;
   }
 }
