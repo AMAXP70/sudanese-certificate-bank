@@ -1,11 +1,20 @@
 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="auth-checking">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171717">
+
   <title>لوحة الطالب | بنك الشهادة السودانية</title>
+
+  <!-- إخفاء اللوحة إلى حين التحقق من تسجيل الدخول -->
+  <style>
+    html.auth-checking body {
+      visibility: hidden !important;
+    }
+  </style>
 
   <link rel="stylesheet" href="student-dashboard.css">
 </head>
@@ -13,6 +22,7 @@
 <body>
 
   <header class="topbar">
+
     <div class="brand">
       <div class="brand-mark">ب</div>
       <div>
@@ -21,9 +31,18 @@
       </div>
     </div>
 
-    <button id="logoutBtn" class="logout-btn" type="button">
-      تسجيل الخروج
-    </button>
+    <div class="header-actions">
+
+      <a href="index.html" class="home-btn">
+        الصفحة الرئيسية
+      </a>
+
+      <button id="logoutBtn" class="logout-btn" type="button">
+        تسجيل الخروج
+      </button>
+
+    </div>
+
   </header>
 
   <main class="dashboard-container">
@@ -67,6 +86,7 @@
     </section>
 
     <section class="dashboard-section">
+
       <div class="section-heading">
         <div>
           <span class="section-label">ابدأ المراجعة</span>
@@ -122,12 +142,15 @@
     </section>
 
     <section class="dashboard-section subscription-card">
+
       <div>
         <span class="section-label">حالة الاشتراك</span>
         <h2>اشتراكك الحالي</h2>
         <p id="subscriptionStatus">جارٍ تحميل بيانات الاشتراك...</p>
       </div>
+
       <div class="subscription-icon">✦</div>
+
     </section>
 
   </main>
