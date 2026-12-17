@@ -4,7 +4,7 @@ import { createClient } from
 const SUPABASE_URL =
   "https://sdmvsfwrkjfdmjimkxhv.supabase.co";
 
-const SUPABASE_KEY = "ضع_المفتاح_العام_هنا";
+const SUPABASE_KEY = "sb_publishable_LeJHlPpSbl2QRm8F-5_ZHw_J-1-0oAI";
 
 export const supabase = createClient(
   SUPABASE_URL,
