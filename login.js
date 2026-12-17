@@ -1,20 +1,5 @@
 
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
-
-// =====================================
-// SUPABASE CONFIGURATION
-// =====================================
-
-const SUPABASE_URL =
-  "https://sdmvsfwrkjfdmjimkxhv.supabase.co";
-
-// ضع المفتاح العام Publishable أو anon هنا
-const SUPABASE_KEY = "ضع_المفتاح_العام_هنا";
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+import { supabase } from "./supabase.js";
 
 // =====================================
 // ELEMENTS
@@ -41,14 +26,10 @@ const confirmPasswordInput =
 const authButton = document.getElementById("authButton");
 const authMessage = document.getElementById("authMessage");
 
-// =====================================
-// CURRENT MODE
-// =====================================
-
 let currentMode = "login";
 
 // =====================================
-// MESSAGE
+// MESSAGES
 // =====================================
 
 function showMessage(message, type = "error") {
@@ -63,7 +44,7 @@ function clearMessage() {
 }
 
 // =====================================
-// SWITCH BETWEEN LOGIN AND SIGNUP
+// SWITCH AUTH MODE
 // =====================================
 
 function switchMode(mode) {
@@ -98,36 +79,27 @@ function switchMode(mode) {
     : "تسجيل الدخول";
 }
 
-loginTab.addEventListener("click", () => {
-  switchMode("login");
-});
-
-signupTab.addEventListener("click", () => {
-  switchMode("signup");
-});
+loginTab.addEventListener("click", () => switchMode("login"));
+signupTab.addEventListener("click", () => switchMode("signup"));
 
 // =====================================
-// GET PROFILE AND REDIRECT BY ROLE
+// REDIRECT BY ACCOUNT ROLE
 // =====================================
 
 async function redirectByRole(user) {
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, email, role")
+    .eq("id", user.id)
+    .maybeSingle();
 
-  const { data: profile, error: profileError } =
-    await supabase
-      .from("profiles")
-      .select("id, full_name, email, role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-  if (profileError) {
-    throw new Error(
-      "تعذر التحقق من صلاحيات الحساب. يرجى المحاولة لاحقاً."
-    );
+  if (error) {
+    throw new Error("تعذر التحقق من بيانات الحساب.");
   }
 
   if (!profile) {
     throw new Error(
-      "لم يتم العثور على ملف الحساب في المنصة. يرجى التواصل مع الإدارة."
+      "لم يتم العثور على ملف الحساب. يرجى التواصل مع الإدارة."
     );
   }
 
@@ -140,7 +112,6 @@ async function redirectByRole(user) {
     profile.role === "moderator" ||
     profile.role === "supervisor"
   ) {
-
     const { data: moderator, error: moderatorError } =
       await supabase
         .from("moderator_accounts")
@@ -149,15 +120,11 @@ async function redirectByRole(user) {
         .maybeSingle();
 
     if (moderatorError) {
-      throw new Error(
-        "تعذر التحقق من حالة حساب المشرف."
-      );
+      throw new Error("تعذر التحقق من حالة حساب المشرف.");
     }
 
     if (!moderator || moderator.is_active !== true) {
-      throw new Error(
-        "حساب المشرف غير نشط. يرجى التواصل مع الإدارة."
-      );
+      throw new Error("حساب المشرف غير نشط.");
     }
 
     window.location.href = "supervisor-dashboard.html";
@@ -169,9 +136,7 @@ async function redirectByRole(user) {
     return;
   }
 
-  throw new Error(
-    "نوع الحساب غير معروف. يرجى التواصل مع الإدارة."
-  );
+  throw new Error("نوع الحساب غير معروف.");
 }
 
 // =====================================
@@ -179,33 +144,25 @@ async function redirectByRole(user) {
 // =====================================
 
 async function login() {
-
   const email = emailInput.value.trim().toLowerCase();
   const password = passwordInput.value;
 
   if (!email || !password) {
-    throw new Error(
-      "يرجى إدخال البريد الإلكتروني وكلمة المرور."
-    );
+    throw new Error("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
   }
 
-  const { data, error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
 
   if (error) {
-    throw new Error(
-      "البريد الإلكتروني أو كلمة المرور غير صحيحة."
-    );
+    throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
   }
 
   if (!data.user) {
     throw new Error("تعذر التحقق من الحساب.");
   }
-
-  showMessage("تم تسجيل الدخول بنجاح.", "success");
 
   await redirectByRole(data.user);
 }
@@ -215,7 +172,6 @@ async function login() {
 // =====================================
 
 async function signup() {
-
   const fullName = fullNameInput.value.trim();
   const email = emailInput.value.trim().toLowerCase();
   const password = passwordInput.value;
@@ -226,9 +182,7 @@ async function signup() {
   }
 
   if (password.length < 8) {
-    throw new Error(
-      "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."
-    );
+    throw new Error("كلمة المرور يجب ألا تقل عن 8 أحرف.");
   }
 
   if (password !== confirmPassword) {
@@ -254,17 +208,17 @@ async function signup() {
   }
 
   if (!data.session) {
+    authForm.reset();
+    switchMode("login");
+
     showMessage(
-      "تم إنشاء الحساب. يرجى تأكيد بريدك الإلكتروني من الرسالة المرسلة إليك، ثم تسجيل الدخول.",
+      "تم إنشاء الحساب. يرجى تأكيد بريدك الإلكتروني ثم تسجيل الدخول.",
       "success"
     );
 
-    authForm.reset();
-    switchMode("login");
     return;
   }
 
-  // التحقق من وجود ملف الطالب قبل تحويله
   const { data: profile, error: profileError } =
     await supabase
       .from("profiles")
@@ -276,19 +230,15 @@ async function signup() {
     await supabase.auth.signOut();
 
     throw new Error(
-      "تم إنشاء حساب الدخول، لكن ملف الطالب لم يُنشأ في قاعدة البيانات. يرجى مراجعة الإدارة قبل المحاولة مرة أخرى."
+      "تم إنشاء حساب الدخول، لكن لم يتم العثور على ملف الطالب. يرجى مراجعة الإدارة."
     );
   }
 
   if (profile.role !== "student") {
     await supabase.auth.signOut();
 
-    throw new Error(
-      "تعذر إكمال تسجيل الطالب. يرجى التواصل مع الإدارة."
-    );
+    throw new Error("تعذر إكمال تسجيل الطالب.");
   }
-
-  showMessage("تم إنشاء الحساب بنجاح.", "success");
 
   window.location.href = "student-dashboard.html";
 }
@@ -298,7 +248,6 @@ async function signup() {
 // =====================================
 
 authForm.addEventListener("submit", async (event) => {
-
   event.preventDefault();
   clearMessage();
 
@@ -310,23 +259,18 @@ authForm.addEventListener("submit", async (event) => {
       : "جارٍ تسجيل الدخول...";
 
   try {
-
     if (currentMode === "signup") {
       await signup();
     } else {
       await login();
     }
-
   } catch (error) {
-
     console.error("Authentication error:", error);
 
     showMessage(
       error.message || "حدث خطأ غير متوقع."
     );
-
   } finally {
-
     authButton.disabled = false;
 
     authButton.textContent =
