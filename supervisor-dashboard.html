@@ -1,1 +1,39 @@
 
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة المشرف</title>
+<link rel="stylesheet" href="./supervisor-dashboard.css">
+</head>
+<body class="admin-page">
+<div class="admin-layout">
+<aside class="admin-sidebar" id="adminSidebar">
+  <div class="sidebar-brand"><span class="brand-mark">ب</span><div><strong>بنك الشهادة السودانية</strong><small>لوحة المشرف</small></div></div>
+  <nav id="sideNav">
+    <button class="nav-link active" data-section="overview">الرئيسية</button>
+    <button class="nav-link" data-section="subjects" data-permission="subjects:view">المواد والموضوعات</button>
+    <button class="nav-link" data-section="questions" data-permission="questions:view">بنك الأسئلة</button>
+    <button class="nav-link" data-section="previous_exams" data-permission="previous_exams:view">الامتحانات السابقة</button>
+    <button class="nav-link" data-section="mock_exams" data-permission="mock_exams:view">الامتحانات التجريبية</button>
+    <button class="nav-link" data-section="students" data-permission="students:view">الطلاب</button>
+    <button class="nav-link" data-section="subscriptions" data-permission="subscriptions:view">الاشتراكات</button>
+  </nav>
+  <div class="sidebar-footer"><a href="./index.html">العودة للموقع</a><button id="logoutBtn" class="danger-link">تسجيل الخروج</button></div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<main class="admin-main">
+<header class="admin-header"><button id="menuToggle" class="menu-toggle">☰</button><div><h1 id="pageTitle">الرئيسية</h1><p id="userWelcome">مرحباً بك</p></div><span class="role-chip">مشرف</span></header>
+<div id="notice" class="notice" hidden></div>
+<div class="admin-content">
+<section class="admin-section active" id="section-overview"><div class="welcome-banner"><h2>مرحباً بك في لوحة المشرف</h2><p>ستظهر هنا الأقسام التي منحك المدير صلاحية الوصول إليها فقط.</p></div><div class="stats-grid" id="overviewStats"></div></section>
+<section class="admin-section" id="section-subjects"><div class="section-head"><div><h2>المواد والموضوعات</h2><p>إدارة المواد الدراسية والموضوعات التابعة لها.</p></div><div class="actions"><button id="addSubjectBtn" class="primary" data-action-permission="subjects:create">إضافة مادة</button><button id="addTopicBtn" class="secondary" data-action-permission="topics:create">إضافة موضوع</button></div></div><div class="content-card"><div class="table-wrap"><table><thead><tr><th>المادة</th><th>الوصف</th><th>الترتيب</th><th>الإجراءات</th></tr></thead><tbody id="subjectsTableBody"></tbody></table></div></div><h3 class="subheading">الموضوعات</h3><div class="content-card"><div class="table-wrap"><table><thead><tr><th>الموضوع</th><th>المادة</th><th>الوصف</th><th>الإجراءات</th></tr></thead><tbody id="topicsTableBody"></tbody></table></div></div></section>
+<section class="admin-section" id="section-questions"><div class="section-head"><div><h2>بنك الأسئلة</h2><p>إضافة الأسئلة وتعديلها وإدارة خيارات الإجابة.</p></div><button id="addQuestionBtn" class="primary" data-action-permission="questions:create">إضافة سؤال</button></div><div class="content-card"><div class="table-wrap"><table><thead><tr><th>السؤال</th><th>النوع</th><th>الصعوبة</th><th>الإجراءات</th></tr></thead><tbody id="questionsTableBody"></tbody></table></div></div></section>
+<section class="admin-section" id="section-previous_exams"><div class="section-head"><div><h2>الامتحانات السابقة</h2><p>إضافة ملفات الامتحانات وفتحها.</p></div><button id="addPreviousExamBtn" class="primary" data-action-permission="previous_exams:create">إضافة امتحان</button></div><div class="content-card"><div class="table-wrap"><table><thead><tr><th>العنوان</th><th>السنة</th><th>الإجراءات</th></tr></thead><tbody id="previousExamsTableBody"></tbody></table></div></div></section>
+<section class="admin-section" id="section-mock_exams"><div class="section-head"><div><h2>الامتحانات التجريبية</h2><p>إدارة الامتحانات وتعيين الأسئلة.</p></div><button id="addMockExamBtn" class="primary" data-action-permission="mock_exams:create">إضافة امتحان</button></div><div class="content-card"><div class="table-wrap"><table><thead><tr><th>الامتحان</th><th>المدة</th><th>الدرجة</th><th>الإجراءات</th></tr></thead><tbody id="mockExamsTableBody"></tbody></table></div></div></section>
+<section class="admin-section" id="section-students"><div class="section-head"><div><h2>إدارة الطلاب</h2><p>عرض الطلاب وإدارة حساباتهم وفق صلاحياتك.</p></div><button id="addStudentBtn" class="primary" data-action-permission="students:create">إضافة طالب</button></div><div class="content-card"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>تاريخ الإنشاء</th><th>الإجراءات</th></tr></thead><tbody id="studentsTableBody"></tbody></table></div></div></section>
+<section class="admin-section" id="section-subscriptions"><div class="section-head"><div><h2>الاشتراكات</h2><p>عرض الاشتراكات وتفعيلها أو تمديدها أو إلغاؤها.</p></div><button id="refreshSubscriptions" class="secondary">تحديث</button></div><div class="content-card"><div class="table-wrap"><table><thead><tr><th>الطالب</th><th>البريد</th><th>الحالة</th><th>نهاية الاشتراك</th><th>الإجراءات</th></tr></thead><tbody id="subscriptionsTableBody"></tbody></table></div></div></section>
+</div></main></div>
+<div class="modal" id="appModal" aria-hidden="true"><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">إضافة</h2><button id="modalClose" class="icon-btn">×</button></div><form id="modalForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" id="modalCancel" class="secondary">إلغاء</button><button type="submit" class="primary" id="modalSave">حفظ</button></div></form></div></div>
+<script type="module" src="./supervisor-dashboard.js"></script>
+</body></html>
