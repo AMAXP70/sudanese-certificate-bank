@@ -10,13 +10,14 @@ const subscriptionStatus = document.getElementById("subscriptionStatus");
 const logoutBtn = document.getElementById("logoutBtn");
 const currentYear = document.getElementById("currentYear");
 
+// إظهار الصفحة بعد التأكد من صلاحية الطالب
+function showDashboard() {
+  document.documentElement.classList.remove("auth-checking");
+}
+
 if (currentYear) {
   currentYear.textContent = new Date().getFullYear();
 }
-
-// ===============================
-// رسائل الصفحة
-// ===============================
 
 function showMessage(element, message) {
   if (element) {
@@ -40,10 +41,7 @@ async function checkStudent() {
       return;
     }
 
-    // ===============================
     // تحميل بيانات الطالب
-    // ===============================
-
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("id, full_name, email, role")
@@ -52,47 +50,55 @@ async function checkStudent() {
 
     if (profileError) {
       console.error("Profile error:", profileError);
+      showDashboard();
       showMessage(studentName, "تعذر تحميل بيانات الطالب");
       return;
     }
 
     if (!profile) {
-      showMessage(studentName, "لم يتم العثور على ملف الطالب");
+      window.location.replace("login.html");
       return;
     }
 
-    // منع دخول الحسابات غير الطلاب
+    // منع الحسابات غير الطلاب
     if (profile.role !== "student") {
       window.location.replace("login.html");
       return;
     }
 
+    // عرض اسم الطالب
     showMessage(
       studentName,
-      profile.full_name || user.user_metadata?.full_name || "الطالب"
+      profile.full_name ||
+      user.user_metadata?.full_name ||
+      "الطالب"
     );
 
-    // ===============================
-    // تحميل الاشتراك
-    // ===============================
+    // إظهار اللوحة بعد نجاح التحقق
+    showDashboard();
 
+    // تحميل الاشتراك
     await loadSubscription(profile.id);
 
   } catch (error) {
     console.error("Dashboard error:", error);
-    showMessage(studentName, "حدث خطأ أثناء تحميل لوحة الطالب");
+
+    showDashboard();
+    showMessage(studentName, "حدث خطأ أثناء تحميل بيانات الطالب");
   }
 }
 
 // ===============================
-// حالة الاشتراك
+// تحميل الاشتراك
 // ===============================
 
 async function loadSubscription(studentId) {
   try {
     const { data: subscription, error } = await supabase
       .from("subscriptions")
-      .select("status, trial_started_at, trial_ends_at, subscription_ends_at")
+      .select(
+        "status, trial_started_at, trial_ends_at, subscription_ends_at"
+      )
       .eq("student_id", studentId)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -100,6 +106,7 @@ async function loadSubscription(studentId) {
 
     if (error) {
       console.error("Subscription error:", error);
+
       showMessage(
         subscriptionStatus,
         "تعذر تحميل بيانات الاشتراك"
@@ -116,13 +123,11 @@ async function loadSubscription(studentId) {
     }
 
     const now = new Date();
-    let endDate = null;
 
-    if (subscription.status === "trial") {
-      endDate = subscription.trial_ends_at;
-    } else {
-      endDate = subscription.subscription_ends_at;
-    }
+    const endDate =
+      subscription.status === "trial"
+        ? subscription.trial_ends_at
+        : subscription.subscription_ends_at;
 
     if (endDate && new Date(endDate) <= now) {
       showMessage(
@@ -161,7 +166,8 @@ async function loadSubscription(studentId) {
     );
 
   } catch (error) {
-    console.error("Subscription loading error:", error);
+    console.error("Subscription error:", error);
+
     showMessage(
       subscriptionStatus,
       "حدث خطأ أثناء تحميل الاشتراك"
