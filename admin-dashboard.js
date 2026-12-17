@@ -1,1938 +1,803 @@
-import { supabase } from "./supabase.js";
-
-const ADMIN_SERVICE = "admin-service";
-const $ = id => document.getElementById(id);
-
-let currentSubscriptions = [];
-let currentStudents = [];
-let currentModerators = [];
-let currentSubjects = [];
-let currentQuestions = [];
-let currentPreviousExams = [];
-let currentMockExams = [];
-let currentAnnouncements = [];
-
-const sectionTitles = {
-  overview: "الرئيسية",
-  students: "إدارة الطلاب",
-  moderators: "إدارة المشرفين",
-  subjects: "المواد الدراسية",
-  questions: "بنك الأسئلة",
-  "previous-exams": "الامتحانات السابقة",
-  "mock-exams": "الامتحانات التجريبية",
-  subscriptions: "إدارة الاشتراكات",
-  announcements: "الإعلانات",
-  audit: "سجل النشاط"
-};
-
-// ======================================
-// أدوات مساعدة
-// ======================================
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+:root {
+  --bg: #171717;
+  --panel: #202020;
+  --panel-light: #292929;
+  --border: #383838;
+  --gold: #d6ad55;
+  --gold-dark: #b58b36;
+  --text: #f4f0e7;
+  --muted: #aaa49a;
+  --danger: #d85c5c;
+  --success: #55b887;
+  --radius: 14px;
 }
 
-function formatDate(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return date.toLocaleDateString("ar", {
-    year: "numeric",
-    month: "short",
-    day: "numeric"
-  });
+* {
+  box-sizing: border-box;
 }
 
-function showMessage(message) {
-  alert(message);
+html {
+  scroll-behavior: smooth;
 }
 
-function setLoading(id, message = "جارٍ التحميل...") {
-  const element = $(id);
-  if (!element) return;
-  element.innerHTML = `<tr><td colspan="8">${escapeHTML(message)}</td></tr>`;
+body.admin-page {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Tahoma, Arial, sans-serif;
 }
 
-function setError(id, message) {
-  const element = $(id);
-  if (!element) return;
-
-  element.innerHTML = `
-    <tr><td colspan="8" style="color:#e16b6b">
-      ${escapeHTML(message)}
-    </td></tr>
-  `;
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
-function setValue(id, value) {
-  const element = $(id);
-  if (element) element.value = value ?? "";
+button {
+  cursor: pointer;
 }
 
-function setChecked(id, value) {
-  const element = $(id);
-  if (element) element.checked = Boolean(value);
+.admin-layout {
+  min-height: 100vh;
 }
 
-function openModal(id) {
-  const modal = $(id);
+/* القائمة الجانبية */
 
-  if (!modal) {
-    showMessage("لم يتم العثور على نافذة النموذج: " + id);
-    return;
-  }
-
-  modal.hidden = false;
-  modal.removeAttribute("hidden");
-  modal.classList.add("active", "show");
-  modal.style.display = "flex";
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 260px;
+  background: #1d1d1d;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 15px;
+  z-index: 100;
+  overflow-y: auto;
 }
 
-function closeModal(id) {
-  const modal = $(id);
-  if (!modal) return;
-
-  modal.classList.remove("active", "show");
-  modal.style.display = "none";
-  modal.hidden = true;
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px 25px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 22px;
 }
 
-function closeAllModals() {
-  document.querySelectorAll(".admin-modal, .modal").forEach(modal => {
-    modal.classList.remove("active", "show");
-    modal.style.display = "none";
-    modal.hidden = true;
-  });
+.brand-mark {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: #171717;
+  border-radius: 12px;
+  font-size: 25px;
+  font-weight: bold;
 }
 
-function resetForm(formId, idField) {
-  const form = $(formId);
-  if (form) form.reset();
-  if (idField) setValue(idField, "");
+.sidebar-brand h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
 }
 
-function setButtonLoading(button, loading, originalText = "حفظ") {
-  if (!button) return;
-
-  if (loading) {
-    button.dataset.originalText = button.textContent;
-    button.disabled = true;
-    button.textContent = "جارٍ الحفظ...";
-  } else {
-    button.disabled = false;
-    button.textContent = button.dataset.originalText || originalText;
-  }
+.sidebar-brand span {
+  color: var(--muted);
+  font-size: 12px;
 }
 
-async function runForm(button, callback) {
-  setButtonLoading(button, true);
-
-  try {
-    await callback();
-  } catch (error) {
-    console.error(error);
-    showMessage(error.message || "حدث خطأ أثناء تنفيذ العملية.");
-  } finally {
-    setButtonLoading(button, false);
-  }
+.sidebar-section {
+  margin-bottom: 22px;
 }
 
-function readFileBase64(file) {
-  return new Promise((resolve, reject) => {
-    if (!file) return resolve(null);
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const result = String(reader.result || "");
-      resolve(result.split(",")[1] || "");
-    };
-
-    reader.onerror = () => reject(new Error("تعذر قراءة الملف."));
-    reader.readAsDataURL(file);
-  });
+.sidebar-label {
+  display: block;
+  color: #8f8980;
+  font-size: 11px;
+  padding: 0 12px 10px;
 }
 
-function populateSelect(id, items, valueKey, labelKey, placeholder) {
-  const select = $(id);
-  if (!select) return;
-
-  const oldValue = select.value;
-
-  select.innerHTML = `
-    <option value="">${escapeHTML(placeholder || "اختر")}</option>
-    ${items.map(item => `
-      <option value="${escapeHTML(item[valueKey])}">
-        ${escapeHTML(item[labelKey])}
-      </option>
-    `).join("")}
-  `;
-
-  if (oldValue) select.value = oldValue;
+.nav-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 5px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #c8c3ba;
+  text-align: right;
+  transition: 0.2s;
 }
 
-function actionButtons(type, id) {
-  return `
-    <button type="button" class="secondary-btn"
-      data-edit="${type}" data-id="${escapeHTML(id)}">تعديل</button>
-    <button type="button" class="secondary-btn"
-      data-delete="${type}" data-id="${escapeHTML(id)}">حذف</button>
-  `;
+.nav-link span {
+  width: 22px;
+  color: var(--gold);
+  font-size: 18px;
+  text-align: center;
 }
 
-// ======================================
-// معالجة صلاحيات المشرفين
-// ======================================
-
-function ensureModeratorIdField() {
-  const form = $("moderatorForm");
-  if (!form) return null;
-
-  let field = $("moderatorId");
-
-  if (!field) {
-    field = document.createElement("input");
-    field.type = "hidden";
-    field.id = "moderatorId";
-    field.name = "moderatorId";
-    form.appendChild(field);
-  }
-
-  return field;
+.nav-link:hover,
+.nav-link.active {
+  background: rgba(214, 173, 85, 0.13);
+  color: var(--gold);
 }
 
-function getModeratorPermissionInputs() {
-  return [
-    ...document.querySelectorAll(
-      '#moderatorForm input[name="permissions"], #moderatorPermissions input'
-    )
-  ].filter(input => input.type === "checkbox");
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
-function permissionKey(permission) {
-  if (!permission) return "";
-
-  if (typeof permission === "string") {
-    return permission.trim();
-  }
-
-  if (typeof permission === "object") {
-    const resource = permission.resource || "";
-    const action = permission.action || "";
-
-    if (resource && action) {
-      return `${resource}:${action}`;
-    }
-
-    return resource || action || "";
-  }
-
-  return "";
+.sidebar-home,
+.sidebar-logout {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border-radius: 9px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--muted);
+  background: var(--panel-light);
+  border: 1px solid var(--border);
 }
 
-function normalizeModeratorPermissions(permissions) {
-  if (!Array.isArray(permissions)) return [];
-
-  return permissions
-    .map(permissionKey)
-    .filter(Boolean);
+.sidebar-logout {
+  color: #e58a8a;
 }
 
-function selectModeratorPermissions(permissions) {
-  const savedPermissions =
-    normalizeModeratorPermissions(permissions);
-
-  const inputs = getModeratorPermissionInputs();
-
-  inputs.forEach(input => {
-    const value = String(input.value || "").trim();
-
-    const isSelected = savedPermissions.some(saved => {
-      if (saved === value) return true;
-
-      // دعم الصيغة القديمة التي تحفظ اسم المورد فقط.
-      if (!saved.includes(":") && saved === value) return true;
-
-      // دعم الصلاحيات المحفوظة كـ resource:action.
-      if (saved.includes(":") && saved === value) return true;
-
-      return false;
-    });
-
-    input.checked = isSelected;
-  });
+.sidebar-home:hover,
+.sidebar-logout:hover {
+  border-color: var(--gold);
 }
 
-function clearModeratorPermissions() {
-  getModeratorPermissionInputs().forEach(input => {
-    input.checked = false;
-  });
+/* المحتوى الرئيسي */
+
+.admin-main {
+  margin-right: 260px;
+  min-height: 100vh;
 }
 
-function readSelectedModeratorPermissions() {
-  return getModeratorPermissionInputs()
-    .filter(input => input.checked)
-    .map(input => String(input.value).trim())
-    .filter(Boolean);
+.admin-header {
+  height: 82px;
+  padding: 0 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1c1c1c;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
 
-// ======================================
-// الاتصال بالخدمة الخلفية
-// ======================================
-
-async function adminAction(action, payload = {}) {
-  const {
-    data: sessionData,
-    error: sessionError
-  } = await supabase.auth.getSession();
-
-  const token = sessionData?.session?.access_token;
-
-  if (sessionError || !token) {
-    throw new Error("انتهت جلسة الدخول. سجل الدخول مرة أخرى.");
-  }
-
-  const { data, error } = await supabase.functions.invoke(
-    ADMIN_SERVICE,
-    { body: { action, ...payload } }
-  );
-
-  if (error) {
-    console.error("Admin service error:", error);
-    let serverMessage = data?.error || error.message;
-
-    try {
-      if (error.context?.json) {
-        const details = await error.context.json();
-        serverMessage = details.error || details.message || serverMessage;
-      }
-    } catch (_) {}
-
-    throw new Error(serverMessage || "تعذر الاتصال بالخدمة.");
-  }
-
-  if (!data?.success) {
-    throw new Error(data?.error || "فشلت العملية.");
-  }
-
-  return data.data;
+.header-start,
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 13px;
 }
 
-// ======================================
-// الاشتراكات
-// ======================================
-
-function getSubscriptionDates(subscription) {
-  const isTrial = subscription.status === "trial";
-
-  return {
-    start: isTrial ? subscription.trial_started_at : subscription.created_at,
-    end: isTrial ? subscription.trial_ends_at : subscription.subscription_ends_at
-  };
+.header-small {
+  color: var(--muted);
+  font-size: 11px;
 }
 
-function subscriptionState(subscription) {
-  const now = Date.now();
-
-  if (subscription.status === "cancelled") {
-    return { key: "cancelled", label: "ملغى" };
-  }
-
-  if (
-    subscription.status === "trial" &&
-    subscription.trial_ends_at &&
-    new Date(subscription.trial_ends_at).getTime() > now
-  ) {
-    return { key: "trial", label: "فترة تجريبية" };
-  }
-
-  if (
-    subscription.status === "active" &&
-    subscription.subscription_ends_at &&
-    new Date(subscription.subscription_ends_at).getTime() > now
-  ) {
-    return { key: "active", label: "نشط" };
-  }
-
-  return { key: "expired", label: "منتهي" };
+.admin-header h1 {
+  margin: 5px 0 0;
+  font-size: 21px;
 }
 
-function getRemainingTime(endDate, state) {
-  if (state.key === "cancelled") {
-    return { text: "الاشتراك ملغى", color: "#e0a44d" };
-  }
-
-  if (!endDate) {
-    return { text: "لا يوجد تاريخ انتهاء", color: "#999" };
-  }
-
-  const difference = new Date(endDate).getTime() - Date.now();
-
-  if (Number.isNaN(difference)) {
-    return { text: "تاريخ غير صالح", color: "#999" };
-  }
-
-  if (difference <= 0) {
-    const elapsed = Math.abs(difference);
-    const days = Math.floor(elapsed / 86400000);
-    const hours = Math.floor((elapsed % 86400000) / 3600000);
-
-    return {
-      text: `انتهى منذ ${days} يوم و${hours} ساعة`,
-      color: "#e16b6b"
-    };
-  }
-
-  const days = Math.floor(difference / 86400000);
-  const hours = Math.floor((difference % 86400000) / 3600000);
-
-  if (days > 0) {
-    return {
-      text: `متبقي ${days} يوم و${hours} ساعة`,
-      color: "#55bd86"
-    };
-  }
-
-  if (hours > 0) {
-    return { text: `متبقي ${hours} ساعة`, color: "#e0a44d" };
-  }
-
-  return {
-    text: `متبقي ${Math.max(1, Math.floor(difference / 60000))} دقيقة`,
-    color: "#e0a44d"
-  };
+.admin-user strong,
+.admin-user span {
+  display: block;
 }
 
-// ======================================
-// التنقل
-// ======================================
-
-function showSection(sectionId) {
-  if (!sectionTitles[sectionId]) return;
-
-  const section = $(sectionId);
-  if (!section) return;
-
-  document.querySelectorAll(".admin-section").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  document.querySelectorAll(".nav-link").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  section.classList.add("active");
-
-  document.querySelector(
-    `.nav-link[data-section="${sectionId}"]`
-  )?.classList.add("active");
-
-  if ($("pageTitle")) {
-    $("pageTitle").textContent = sectionTitles[sectionId];
-  }
-
-  closeSidebar();
-
-  const loaders = {
-    students: loadStudents,
-    moderators: loadModerators,
-    subjects: loadSubjects,
-    questions: loadQuestions,
-    "previous-exams": loadPreviousExams,
-    "mock-exams": loadMockExams,
-    subscriptions: loadSubscriptions,
-    announcements: loadAnnouncements,
-    audit: loadAuditLogs
-  };
-
-  if (loaders[sectionId]) loaders[sectionId]();
+.admin-user strong {
+  font-size: 13px;
 }
 
-document.querySelectorAll(".nav-link").forEach(link => {
-  link.addEventListener("click", () => showSection(link.dataset.section));
-});
-
-document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", () => showSection(button.dataset.go));
-});
-
-// ======================================
-// القائمة الجانبية
-// ======================================
-
-const sidebar = $("adminSidebar");
-const overlay = $("sidebarOverlay");
-
-function openSidebar() {
-  sidebar?.classList.add("open");
-  overlay?.classList.add("show");
+.admin-user span {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
 }
 
-function closeSidebar() {
-  sidebar?.classList.remove("open");
-  overlay?.classList.remove("show");
+.admin-avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: rgba(214, 173, 85, 0.15);
+  color: var(--gold);
+  border: 1px solid rgba(214, 173, 85, 0.35);
+  border-radius: 50%;
+  font-weight: bold;
 }
 
-$("menuToggle")?.addEventListener("click", () => {
-  sidebar?.classList.contains("open") ? closeSidebar() : openSidebar();
-});
-
-overlay?.addEventListener("click", closeSidebar);
-
-// ======================================
-// التحقق من المدير
-// ======================================
-
-async function verifyAdmin() {
-  document.body.style.visibility = "hidden";
-
-  try {
-    const {
-      data: { user },
-      error: authError
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      window.location.replace("login.html");
-      return false;
-    }
-
-    const { data: profile, error } = await supabase
-      .from("profiles")
-      .select("id,full_name,email,role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (error) throw new Error("تعذر التحقق من صلاحيات الحساب.");
-
-    if (!profile || profile.role !== "admin") {
-      await supabase.auth.signOut();
-      window.location.replace("login.html");
-      return false;
-    }
-
-    if ($("adminName")) {
-      $("adminName").textContent = profile.full_name || "مدير المنصة";
-    }
-
-    document.body.style.visibility = "visible";
-    return true;
-
-  } catch (error) {
-    console.error(error);
-    document.body.style.visibility = "visible";
-
-    document.body.innerHTML = `
-      <div style="min-height:100vh;display:grid;place-items:center;
-      background:#111;color:#fff;padding:25px;text-align:center;
-      direction:rtl;font-family:Arial,sans-serif">
-        <div>
-          <h2 style="color:#d6ad55">تعذر التحقق من الحساب</h2>
-          <p>${escapeHTML(error.message)}</p>
-          <button onclick="location.replace('login.html')">
-            العودة لتسجيل الدخول
-          </button>
-        </div>
-      </div>
-    `;
-
-    return false;
-  }
+.menu-toggle {
+  display: none;
+  border: 1px solid var(--border);
+  background: var(--panel-light);
+  color: var(--gold);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 19px;
 }
 
-// ======================================
-// تسجيل الخروج
-// ======================================
-
-$("logoutBtn")?.addEventListener("click", async () => {
-  if (!confirm("هل تريد تسجيل الخروج؟")) return;
-
-  const button = $("logoutBtn");
-  button.disabled = true;
-
-  try {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-    window.location.replace("login.html");
-  } catch (error) {
-    console.error(error);
-    showMessage("تعذر تسجيل الخروج.");
-    button.disabled = false;
-  }
-});
-
-// ======================================
-// الإحصائيات
-// ======================================
-
-async function loadReports() {
-  try {
-    const [report, students, subscriptions] = await Promise.all([
-      adminAction("get_reports"),
-      adminAction("list_students"),
-      adminAction("list_subscriptions")
-    ]);
-
-    currentStudents = Array.isArray(students) ? students : [];
-
-    const studentIds = new Set(
-      currentStudents.map(student => student.id).filter(Boolean)
-    );
-
-    const filtered = (
-      Array.isArray(subscriptions) ? subscriptions : []
-    ).filter(item => studentIds.has(item.student_id));
-
-    if ($("totalStudents")) {
-      $("totalStudents").textContent =
-        report?.total_students ?? currentStudents.length;
-    }
-
-    if ($("totalSubjects")) {
-      $("totalSubjects").textContent = report?.total_subjects ?? 0;
-    }
-
-    if ($("totalQuestions")) {
-      $("totalQuestions").textContent = report?.total_questions ?? 0;
-    }
-
-    updateSubscriptionCounts(filtered);
-  } catch (error) {
-    console.error("Reports:", error);
-  }
+.admin-content {
+  padding: 28px;
+  max-width: 1500px;
+  margin: auto;
 }
 
-// ======================================
-// الطلاب
-// ======================================
-
-async function loadStudents() {
-  setLoading("studentsTableBody");
-
-  try {
-    const result = await adminAction("list_students");
-    currentStudents = Array.isArray(result) ? result : [];
-    renderStudents(currentStudents);
-  } catch (error) {
-    console.error(error);
-    setError("studentsTableBody", error.message);
-  }
+.admin-section {
+  display: none;
 }
 
-function renderStudents(students) {
-  const body = $("studentsTableBody");
-  if (!body) return;
-
-  if (!students.length) {
-    body.innerHTML = `<tr><td colspan="5">لا يوجد طلاب حالياً.</td></tr>`;
-    return;
-  }
-
-  body.innerHTML = students.map(student => `
-    <tr>
-      <td>${escapeHTML(student.full_name)}</td>
-      <td>${escapeHTML(student.email)}</td>
-      <td>${student.is_active === false ? "معطل" : "طالب"}</td>
-      <td>${formatDate(student.created_at)}</td>
-      <td>
-        ${actionButtons("student", student.id)}
-        <button type="button" class="secondary-btn"
-          data-student-status="${escapeHTML(student.id)}"
-          data-active="${student.is_active === false ? "true" : "false"}">
-          ${student.is_active === false ? "تفعيل" : "تعطيل"}
-        </button>
-      </td>
-    </tr>
-  `).join("");
+.admin-section.active {
+  display: block;
 }
 
-$("studentSearch")?.addEventListener("input", event => {
-  const term = event.target.value.trim().toLowerCase();
+/* الترحيب */
 
-  renderStudents(currentStudents.filter(student =>
-    String(student.full_name || "").toLowerCase().includes(term) ||
-    String(student.email || "").toLowerCase().includes(term)
-  ));
-});
-
-$("refreshStudents")?.addEventListener("click", loadStudents);
-
-$("addStudentBtn")?.addEventListener("click", () => {
-  resetForm("studentForm", "studentId");
-  openModal("studentModal");
-});
-
-function editStudent(id) {
-  const student = currentStudents.find(item => item.id === id);
-  if (!student) return;
-
-  setValue("studentId", student.id);
-  setValue("studentName", student.full_name);
-  setValue("studentEmail", student.email);
-  setValue("studentPassword", "");
-
-  openModal("studentModal");
+.welcome-banner {
+  background: linear-gradient(120deg, #29251c, #242424);
+  border: 1px solid rgba(214, 173, 85, 0.3);
+  border-radius: 17px;
+  padding: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
 }
 
-$("studentForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
+.welcome-banner span {
+  color: var(--gold);
+  font-size: 12px;
+}
 
-  await runForm(event.submitter, async () => {
-    const name = $("studentName")?.value.trim();
-    const email = $("studentEmail")?.value.trim();
-    const id = $("studentId")?.value;
+.welcome-banner h2 {
+  font-size: 22px;
+  margin: 12px 0;
+}
 
-    if (!name || !email) {
-      throw new Error("أدخل اسم الطالب والبريد الإلكتروني.");
-    }
+.welcome-banner p {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.8;
+  font-size: 13px;
+}
 
-    if (id) {
-      await adminAction("update_student", {
-        student_id: id,
-        name,
-        email
-      });
-      showMessage("تم تحديث بيانات الطالب.");
-    } else {
-      await adminAction("create_student", { name, email });
-      showMessage("تم إرسال دعوة إنشاء الحساب إلى البريد الإلكتروني.");
-    }
+.welcome-symbol {
+  width: 75px;
+  height: 75px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 20px;
+  font-size: 38px;
+  background: rgba(214, 173, 85, 0.08);
+}
 
-    closeModal("studentModal");
-    resetForm("studentForm", "studentId");
-    await loadStudents();
-    await loadReports();
-  });
-});
+/* العناوين والإحصائيات */
 
-// ======================================
-// المشرفون
-// ======================================
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 25px 0 17px;
+}
 
-async function loadModerators() {
-  setLoading("moderatorsTableBody");
+.section-heading h2 {
+  margin: 0 0 7px;
+  font-size: 18px;
+}
 
-  try {
-    const result = await adminAction("list_moderators");
-    currentModerators = Array.isArray(result) ? result : [];
+.section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
 
-    const body = $("moderatorsTableBody");
-    if (!body) return;
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
 
-    if (!currentModerators.length) {
-      body.innerHTML = `<tr><td colspan="5">لا يوجد مشرفون حالياً.</td></tr>`;
-      return;
-    }
+.subscription-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
-    body.innerHTML = currentModerators.map(item => {
-      const profile = item.profiles || {};
-      const permissions = item.permissions || [];
+.stat-card {
+  min-height: 125px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
-      return `
-        <tr>
-          <td>${escapeHTML(profile.full_name)}</td>
-          <td>${escapeHTML(profile.email)}</td>
-          <td>${item.is_active ? "نشط" : "معطل"}</td>
-          <td>${permissions.length}</td>
-          <td>${actionButtons("moderator", item.id)}</td>
-        </tr>
-      `;
-    }).join("");
+.stat-icon {
+  color: var(--gold);
+  font-size: 20px;
+}
 
-    if ($("totalModerators")) {
-      $("totalModerators").textContent = currentModerators.length;
-    }
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+}
 
-  } catch (error) {
-    console.error(error);
-    setError("moderatorsTableBody", error.message);
+.stat-card strong {
+  font-size: 25px;
+  color: var(--gold);
+}
+
+.dashboard-note {
+  padding: 15px 18px;
+  background: rgba(214, 173, 85, 0.07);
+  border: 1px solid rgba(214, 173, 85, 0.2);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.dashboard-note strong {
+  color: var(--gold);
+}
+
+/* الأزرار */
+
+.primary-btn,
+.secondary-btn,
+.text-action {
+  border-radius: 9px;
+  padding: 11px 17px;
+  font-size: 12px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.primary-btn {
+  color: #171717;
+  background: var(--gold);
+  border: 1px solid var(--gold);
+}
+
+.primary-btn:hover {
+  background: #e7c477;
+}
+
+.secondary-btn {
+  background: var(--panel-light);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.secondary-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.text-action {
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+}
+
+/* الجداول */
+
+.content-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 22px;
+}
+
+.table-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.table-toolbar input {
+  flex: 1;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th,
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-size: 12px;
+  white-space: normal;
+}
+
+th {
+  color: var(--gold);
+  background: rgba(214, 173, 85, 0.06);
+  font-weight: bold;
+}
+
+td {
+  color: #d5d0c7;
+}
+
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* الحقول */
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px 13px;
+  background: #181818;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  outline: none;
+  font-size: 13px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(214, 173, 85, 0.1);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #77716a;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 85px;
+  line-height: 1.7;
+}
+
+select {
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+input[type="file"] {
+  padding: 9px;
+}
+
+/* النوافذ المنبثقة */
+
+.admin-modal[hidden] {
+  display: none !important;
+}
+
+.admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  overflow-y: auto;
+}
+
+.admin-modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #222;
+  border: 1px solid #494235;
+  border-radius: 16px;
+  padding: 23px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 17px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--gold);
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #303030;
+  color: #eee;
+  font-size: 23px;
+}
+
+.modal-close:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.admin-modal form > label {
+  display: block;
+  margin: 15px 0 8px;
+  color: #ddd6ca;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.admin-modal form > input,
+.admin-modal form > select,
+.admin-modal form > textarea {
+  margin-bottom: 5px;
+}
+
+.admin-modal small {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 23px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
+.form-hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 10px 0;
+}
+
+.check-line {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  margin: 16px 0 !important;
+  color: #ddd6ca;
+  font-size: 12px;
+}
+
+/* صلاحيات المشرف */
+
+.permission-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 14px;
+  margin-top: 8px;
+  background: #191919;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.permission-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px;
+  margin: 0;
+  border: 1px solid #333;
+  border-radius: 7px;
+  background: #222;
+  color: #d7d0c4;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.permission-list label:hover {
+  border-color: var(--gold-dark);
+  color: var(--gold);
+}
+
+.permission-list input {
+  flex-shrink: 0;
+}
+
+/* خيارات الأسئلة */
+
+#questionOptionsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.question-option-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  background: #191919;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.question-option-row input[type="text"] {
+  flex: 1;
+}
+
+#mockExamQuestionsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+/* القائمة على الهاتف */
+
+.sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-$("addModeratorBtn")?.addEventListener("click", () => {
-  ensureModeratorIdField();
+@media (max-width: 760px) {
+  .admin-sidebar {
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+  }
 
-  resetForm("moderatorForm", "moderatorId");
-  clearModeratorPermissions();
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
 
-  openModal("moderatorModal");
-});
+  .admin-main {
+    margin-right: 0;
+  }
 
-function editModerator(id) {
-  const moderator = currentModerators.find(item => item.id === id);
-  if (!moderator) return;
+  .menu-toggle {
+    display: block;
+  }
 
-  ensureModeratorIdField();
+  .admin-header {
+    height: 72px;
+    padding: 0 15px;
+  }
 
-  setValue("moderatorId", moderator.id);
-  setValue("moderatorName", moderator.profiles?.full_name);
-  setValue("moderatorEmail", moderator.profiles?.email);
+  .admin-content {
+    padding: 18px 13px;
+  }
 
-  selectModeratorPermissions(moderator.permissions || []);
+  .sidebar-overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(0, 0, 0, 0.65);
+  }
 
-  openModal("moderatorModal");
-}
+  .welcome-banner {
+    padding: 20px;
+  }
 
-$("moderatorForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
+  .welcome-banner h2 {
+    font-size: 17px;
+    line-height: 1.7;
+  }
 
-  await runForm(event.submitter, async () => {
-    ensureModeratorIdField();
+  .welcome-symbol {
+    width: 55px;
+    height: 55px;
+    font-size: 28px;
+  }
 
-    const id = $("moderatorId")?.value;
-    const name = $("moderatorName")?.value.trim();
-    const email = $("moderatorEmail")?.value.trim();
+  .section-heading {
+    align-items: flex-start;
+  }
 
-    const permissions = readSelectedModeratorPermissions();
+  .section-heading h2 {
+    font-size: 16px;
+  }
 
-    if (!name || !email) {
-      throw new Error("أدخل اسم المشرف والبريد الإلكتروني.");
-    }
+  .table-toolbar {
+    flex-direction: column;
+  }
 
-    if (id) {
-      await adminAction("update_moderator", {
-        moderator_id: id,
-        name,
-        email
-      });
+  .permission-list {
+    grid-template-columns: 1fr;
+  }
 
-      await adminAction("set_moderator_permissions", {
-        moderator_id: id,
-        permissions
-      });
+  .admin-modal {
+    align-items: flex-start;
+    padding: 12px;
+  }
 
-      showMessage("تم تحديث بيانات المشرف وصلاحياته.");
-    } else {
-      await adminAction("create_moderator", {
-        name,
-        email,
-        permissions
-      });
-
-      showMessage("تم إرسال دعوة المشرف إلى بريده الإلكتروني.");
-    }
-
-    closeModal("moderatorModal");
-    resetForm("moderatorForm", "moderatorId");
-    clearModeratorPermissions();
-
-    await loadModerators();
-  });
-});
-
-// ======================================
-// المواد الدراسية
-// ======================================
-
-async function loadSubjects() {
-  setLoading("subjectsTableBody");
-
-  try {
-    const result = await adminAction("list_subjects");
-    currentSubjects = Array.isArray(result) ? result : [];
-
-    const body = $("subjectsTableBody");
-    if (!body) return;
-
-    if (!currentSubjects.length) {
-      body.innerHTML = `<tr><td colspan="4">لا توجد مواد دراسية حالياً.</td></tr>`;
-    } else {
-      body.innerHTML = currentSubjects.map(subject => `
-        <tr>
-          <td>${escapeHTML(subject.name)}</td>
-          <td>${escapeHTML(subject.description)}</td>
-          <td>${subject.is_active ? "نشطة" : "غير نشطة"}</td>
-          <td>${actionButtons("subject", subject.id)}</td>
-        </tr>
-      `).join("");
-    }
-
-    populateSelect("questionSubject", currentSubjects, "id", "name", "اختر المادة");
-    populateSelect("previousExamSubject", currentSubjects, "id", "name", "اختر المادة");
-
-  } catch (error) {
-    console.error(error);
-    setError("subjectsTableBody", error.message);
+  .admin-modal-card {
+    margin: auto 0;
+    padding: 17px;
+    max-height: 95vh;
   }
 }
 
-$("addSubjectBtn")?.addEventListener("click", () => {
-  resetForm("subjectForm", "subjectId");
-  setChecked("subjectActive", true);
-  openModal("subjectModal");
-});
-
-function editSubject(id) {
-  const subject = currentSubjects.find(item => item.id === id);
-  if (!subject) return;
-
-  setValue("subjectId", subject.id);
-  setValue("subjectName", subject.name);
-  setValue("subjectDescription", subject.description);
-  setValue("subjectOrder", subject.display_order);
-  setChecked("subjectActive", subject.is_active);
-
-  openModal("subjectModal");
-}
-
-$("subjectForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  await runForm(event.submitter, async () => {
-    const id = $("subjectId")?.value;
-    const name = $("subjectName")?.value.trim();
-
-    if (!name) throw new Error("أدخل اسم المادة.");
-
-    const payload = {
-      name,
-      description: $("subjectDescription")?.value.trim() || "",
-      display_order: Number($("subjectOrder")?.value || 0),
-      is_active: $("subjectActive")?.checked ?? true
-    };
-
-    if (id) {
-      await adminAction("update_subjects", { id, ...payload });
-      showMessage("تم تحديث المادة.");
-    } else {
-      await adminAction("create_subjects", payload);
-      showMessage("تمت إضافة المادة.");
-    }
-
-    closeModal("subjectModal");
-    resetForm("subjectForm", "subjectId");
-    await loadSubjects();
-    await loadReports();
-  });
-});
-
-// ======================================
-// الأسئلة والخيارات
-// ======================================
-
-async function loadQuestions() {
-  setLoading("questionsTableBody");
-
-  try {
-    const result = await adminAction("list_questions");
-    currentQuestions = Array.isArray(result) ? result : [];
-
-    if (!currentSubjects.length) await loadSubjects();
-
-    const body = $("questionsTableBody");
-    if (!body) return;
-
-    if (!currentQuestions.length) {
-      body.innerHTML = `<tr><td colspan="5">لا توجد أسئلة حالياً.</td></tr>`;
-      return;
-    }
-
-    body.innerHTML = currentQuestions.map(question => {
-      const subject = currentSubjects.find(item => item.id === question.subject_id);
-
-      return `
-        <tr>
-          <td>${escapeHTML(question.question_text)}</td>
-          <td>${escapeHTML(subject?.name || question.subject_id)}</td>
-          <td>${escapeHTML(question.difficulty)}</td>
-          <td>${question.is_active ? "نشط" : "غير نشط"}</td>
-          <td>${actionButtons("question", question.id)}</td>
-        </tr>
-      `;
-    }).join("");
-
-  } catch (error) {
-    console.error(error);
-    setError("questionsTableBody", error.message);
-  }
-}
-
-function addOptionRow(text = "", correct = false) {
-  const container = $("questionOptionsContainer");
-  if (!container) return;
-
-  const row = document.createElement("div");
-  row.className = "question-option-row";
-
-  row.innerHTML = `
-    <input type="text" class="question-option-text"
-      placeholder="اكتب الخيار" maxlength="1000">
-    <label>
-      <input type="radio" name="correctQuestionOption"
-        class="question-option-correct">
-      الإجابة الصحيحة
-    </label>
-    <button type="button" class="remove-question-option">حذف</button>
-  `;
-
-  row.querySelector(".question-option-text").value = text;
-  row.querySelector(".question-option-correct").checked = Boolean(correct);
-
-  container.appendChild(row);
-}
-
-function setQuestionOptionsVisibility() {
-  const type = $("questionType")?.value || "mcq";
-  const container = $("questionOptionsContainer");
-  const addButton = $("addQuestionOptionBtn");
-
-  if (!container || !addButton) return;
-
-  const optionsLabel = container.previousElementSibling;
-
-  if (type === "direct") {
-    container.style.display = "none";
-    addButton.style.display = "none";
-    if (optionsLabel?.tagName === "LABEL") optionsLabel.style.display = "none";
-    return;
+@media (max-width: 420px) {
+  .stats-grid,
+  .subscription-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
   }
 
-  container.style.display = "";
-  addButton.style.display = "";
-  if (optionsLabel?.tagName === "LABEL") optionsLabel.style.display = "";
+  .stat-card {
+    min-height: 105px;
+    padding: 13px;
+  }
 
-  const rows = [...container.querySelectorAll(".question-option-row")];
+  .stat-card strong {
+    font-size: 21px;
+  }
 
-  if (type === "true_false") {
-    while (rows.length > 2) {
-      rows.pop().remove();
-    }
+  .admin-user span {
+    display: none;
+  }
 
-    const currentRows = [...container.querySelectorAll(".question-option-row")];
+  .admin-header h1 {
+    font-size: 17px;
+  }
 
-    if (currentRows.length < 2) {
-      while (container.children.length < 2) addOptionRow();
-    }
-
-    const fixedRows = [...container.querySelectorAll(".question-option-row")];
-    const values = ["صح", "خطأ"];
-
-    fixedRows.forEach((row, index) => {
-      const input = row.querySelector(".question-option-text");
-      if (input) {
-        input.value = values[index];
-        input.readOnly = true;
-      }
-
-      const removeButton = row.querySelector(".remove-question-option");
-      if (removeButton) removeButton.style.display = "none";
-    });
-
-    addButton.style.display = "none";
-  } else {
-    container.querySelectorAll(".question-option-text").forEach(input => {
-      input.readOnly = false;
-    });
-
-    container.querySelectorAll(".remove-question-option").forEach(button => {
-      button.style.display = "";
-    });
-
-    addButton.style.display = "";
-
-    while (container.children.length < 4) addOptionRow();
+  .modal-actions {
+    flex-direction: column;
   }
 }
-
-function prepareNewQuestionOptions() {
-  const container = $("questionOptionsContainer");
-  if (!container) return;
-
-  container.innerHTML = "";
-
-  const type = $("questionType")?.value || "mcq";
-
-  if (type === "direct") {
-    setQuestionOptionsVisibility();
-    return;
-  }
-
-  if (type === "true_false") {
-    addOptionRow("صح");
-    addOptionRow("خطأ");
-  } else {
-    for (let i = 0; i < 4; i++) addOptionRow();
-  }
-
-  setQuestionOptionsVisibility();
-}
-
-$("addQuestionOptionBtn")?.addEventListener("click", () => {
-  if ($("questionType")?.value === "true_false") return;
-  addOptionRow();
-});
-
-$("questionOptionsContainer")?.addEventListener("click", event => {
-  if (event.target.classList.contains("remove-question-option")) {
-    const row = event.target.closest(".question-option-row");
-    if (row) row.remove();
-  }
-});
-
-$("questionType")?.addEventListener("change", () => {
-  prepareNewQuestionOptions();
-});
-
-$("addQuestionBtn")?.addEventListener("click", async () => {
-  resetForm("questionForm", "questionId");
-  setChecked("questionRecommended", false);
-  setChecked("questionActive", true);
-
-  if (!currentSubjects.length) await loadSubjects();
-
-  prepareNewQuestionOptions();
-  openModal("questionModal");
-});
-
-async function editQuestion(id) {
-  const question = currentQuestions.find(item => item.id === id);
-  if (!question) return;
-
-  setValue("questionId", question.id);
-  setValue("questionText", question.question_text);
-  setValue("questionSubject", question.subject_id);
-  setValue("questionType", question.question_type);
-  setValue("questionDifficulty", question.difficulty);
-  setValue("questionExplanation", question.explanation);
-  setChecked("questionRecommended", question.is_recommended);
-  setChecked("questionActive", question.is_active);
-
-  const container = $("questionOptionsContainer");
-  if (container) container.innerHTML = "";
-
-  if (question.question_type === "direct") {
-    setQuestionOptionsVisibility();
-  } else {
-    const options = await adminAction("get_question_options", {
-      question_id: id
-    });
-
-    const savedOptions = Array.isArray(options) ? options : [];
-
-    if (question.question_type === "true_false") {
-      const trueOption = savedOptions.find(option =>
-        /^(صح|صحيح|true)$/i.test(String(option.option_text).trim())
-      );
-      const falseOption = savedOptions.find(option =>
-        /^(خطأ|خاطئ|false)$/i.test(String(option.option_text).trim())
-      );
-
-      addOptionRow(
-        trueOption?.option_text || "صح",
-        trueOption?.is_correct || false
-      );
-
-      addOptionRow(
-        falseOption?.option_text || "خطأ",
-        falseOption?.is_correct || false
-      );
-    } else {
-      savedOptions.forEach(option => {
-        addOptionRow(option.option_text, option.is_correct);
-      });
-
-      while (container && container.children.length < 4) {
-        addOptionRow();
-      }
-    }
-
-    setQuestionOptionsVisibility();
-  }
-
-  openModal("questionModal");
-}
-
-$("questionForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  await runForm(event.submitter, async () => {
-    const id = $("questionId")?.value;
-    const questionText = $("questionText")?.value.trim();
-    const subjectId = $("questionSubject")?.value;
-    const questionType = $("questionType")?.value || "mcq";
-
-    if (!questionText || !subjectId) {
-      throw new Error("أدخل نص السؤال وحدد المادة.");
-    }
-
-    const payload = {
-      subject_id: subjectId,
-      question_text: questionText,
-      question_type: questionType,
-      difficulty: $("questionDifficulty")?.value || "medium",
-      explanation: $("questionExplanation")?.value.trim() || "",
-      is_recommended: $("questionRecommended")?.checked ?? false,
-      is_active: $("questionActive")?.checked ?? true
-    };
-
-    let questionId = id;
-
-    if (id) {
-      await adminAction("update_questions", { id, ...payload });
-    } else {
-      const created = await adminAction("create_questions", payload);
-      questionId = created?.id || created?.question?.id;
-    }
-
-    if (questionType !== "direct") {
-      const rows = [
-        ...($("questionOptionsContainer")
-          ?.querySelectorAll(".question-option-row") || [])
-      ];
-
-      const options = rows.map(row => ({
-        option_text: row.querySelector(".question-option-text")?.value.trim(),
-        is_correct: row.querySelector(".question-option-correct")?.checked || false
-      })).filter(option => option.option_text);
-
-      if (questionType === "true_false" && options.length !== 2) {
-        throw new Error("سؤال الصح والخطأ يجب أن يحتوي خيارين.");
-      }
-
-      if (questionType === "mcq" && options.length < 2) {
-        throw new Error("أضف خيارين على الأقل للسؤال.");
-      }
-
-      if (options.filter(option => option.is_correct).length !== 1) {
-        throw new Error("حدد إجابة صحيحة واحدة فقط.");
-      }
-
-      if (!questionId) {
-        throw new Error("تم حفظ السؤال، لكن لم يتم استلام رقمه لحفظ الخيارات.");
-      }
-
-      await adminAction("save_question_options", {
-        question_id: questionId,
-        options
-      });
-    }
-
-    showMessage(id ? "تم تحديث السؤال." : "تمت إضافة السؤال.");
-    closeModal("questionModal");
-    resetForm("questionForm", "questionId");
-    await loadQuestions();
-    await loadReports();
-  });
-});
-
-// ======================================
-// الامتحانات السابقة
-// ======================================
-
-async function loadPreviousExams() {
-  setLoading("previousExamsTableBody");
-
-  try {
-    if (!currentSubjects.length) await loadSubjects();
-
-    const result = await adminAction("list_previous_exams");
-    currentPreviousExams = Array.isArray(result) ? result : [];
-
-    const body = $("previousExamsTableBody");
-    if (!body) return;
-
-    if (!currentPreviousExams.length) {
-      body.innerHTML = `<tr><td colspan="5">لا توجد امتحانات سابقة حالياً.</td></tr>`;
-      return;
-    }
-
-    body.innerHTML = currentPreviousExams.map(exam => {
-      const subject = currentSubjects.find(item => item.id === exam.subject_id);
-
-      return `
-        <tr>
-          <td>${escapeHTML(exam.title)}</td>
-          <td>${escapeHTML(subject?.name || exam.subject_id)}</td>
-          <td>${escapeHTML(exam.exam_year)}</td>
-          <td>ملف محفوظ</td>
-          <td>
-            ${actionButtons("previous-exam", exam.id)}
-            <button type="button" class="secondary-btn"
-              data-open-exam="${escapeHTML(exam.id)}" data-kind="exam">
-              عرض الامتحان
-            </button>
-            ${exam.answer_pdf_url ? `
-              <button type="button" class="secondary-btn"
-                data-open-exam="${escapeHTML(exam.id)}" data-kind="answer">
-                الإجابة
-              </button>
-            ` : ""}
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-  } catch (error) {
-    console.error(error);
-    setError("previousExamsTableBody", error.message);
-  }
-}
-
-$("addPreviousExamBtn")?.addEventListener("click", async () => {
-  resetForm("previousExamForm", "previousExamId");
-  if (!currentSubjects.length) await loadSubjects();
-  openModal("previousExamModal");
-});
-
-async function editPreviousExam(id) {
-  const exam = currentPreviousExams.find(item => item.id === id);
-  if (!exam) return;
-
-  setValue("previousExamId", exam.id);
-  setValue("previousExamTitle", exam.title);
-  setValue("previousExamSubject", exam.subject_id);
-  setValue("previousExamYear", exam.exam_year);
-
-  openModal("previousExamModal");
-}
-
-$("previousExamForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  await runForm(event.submitter, async () => {
-    const id = $("previousExamId")?.value;
-    const title = $("previousExamTitle")?.value.trim();
-    const subjectId = $("previousExamSubject")?.value;
-    const year = Number($("previousExamYear")?.value);
-
-    if (!title || !subjectId || !year) {
-      throw new Error("أكمل عنوان الامتحان والمادة والسنة.");
-    }
-
-    const examFile = $("previousExamFile")?.files?.[0];
-    const answerFile = $("previousExamAnswerFile")?.files?.[0];
-
-    if (!id && !examFile) throw new Error("اختر ملف الامتحان PDF.");
-    if (examFile && examFile.type !== "application/pdf") {
-      throw new Error("ملف الامتحان يجب أن يكون PDF.");
-    }
-    if (answerFile && answerFile.type !== "application/pdf") {
-      throw new Error("ملف الإجابة يجب أن يكون PDF.");
-    }
-
-    const payload = {
-      title,
-      subject_id: subjectId,
-      exam_year: year
-    };
-
-    if (id) {
-      await adminAction("update_previous_exam", { id, ...payload });
-      showMessage("تم تحديث بيانات الامتحان.");
-    } else {
-      payload.pdf_base64 = await readFileBase64(examFile);
-
-      if (answerFile) {
-        payload.answer_pdf_base64 = await readFileBase64(answerFile);
-      }
-
-      await adminAction("create_previous_exam", payload);
-      showMessage("تم رفع الامتحان السابق.");
-    }
-
-    closeModal("previousExamModal");
-    resetForm("previousExamForm", "previousExamId");
-    await loadPreviousExams();
-  });
-});
-
-// ======================================
-// الامتحانات التجريبية
-// ======================================
-
-async function loadMockExams() {
-  setLoading("mockExamsTableBody");
-
-  try {
-    const result = await adminAction("list_mock_exams");
-    currentMockExams = Array.isArray(result) ? result : [];
-
-    const body = $("mockExamsTableBody");
-    if (!body) return;
-
-    if (!currentMockExams.length) {
-      body.innerHTML = `<tr><td colspan="5">لا توجد امتحانات تجريبية حالياً.</td></tr>`;
-      return;
-    }
-
-    body.innerHTML = currentMockExams.map(exam => `
-      <tr>
-        <td>${escapeHTML(exam.title)}</td>
-        <td>${escapeHTML(exam.duration_minutes)} دقيقة</td>
-        <td>${escapeHTML(exam.total_marks ?? 0)}</td>
-        <td>${exam.is_active ? "نشط" : "غير نشط"}</td>
-        <td>
-          ${actionButtons("mock-exam", exam.id)}
-          <button type="button" class="secondary-btn"
-            data-assign-mock="${escapeHTML(exam.id)}">إضافة أسئلة</button>
-        </td>
-      </tr>
-    `).join("");
-
-  } catch (error) {
-    console.error(error);
-    setError("mockExamsTableBody", error.message);
-  }
-}
-
-$("addMockExamBtn")?.addEventListener("click", () => {
-  resetForm("mockExamForm", "mockExamId");
-  setChecked("mockExamActive", true);
-  openModal("mockExamModal");
-});
-
-function editMockExam(id) {
-  const exam = currentMockExams.find(item => item.id === id);
-  if (!exam) return;
-
-  setValue("mockExamId", exam.id);
-  setValue("mockExamTitle", exam.title);
-  setValue("mockExamDescription", exam.description);
-  setValue("mockExamDuration", exam.duration_minutes);
-  setChecked("mockExamActive", exam.is_active);
-
-  openModal("mockExamModal");
-}
-
-$("mockExamForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  await runForm(event.submitter, async () => {
-    const id = $("mockExamId")?.value;
-    const title = $("mockExamTitle")?.value.trim();
-    const duration = Number($("mockExamDuration")?.value);
-
-    if (!title || !duration || duration <= 0) {
-      throw new Error("أدخل عنوان الامتحان ومدة صحيحة.");
-    }
-
-    const payload = {
-      title,
-      description: $("mockExamDescription")?.value.trim() || "",
-      duration_minutes: duration,
-      is_active: $("mockExamActive")?.checked ?? true
-    };
-
-    if (id) {
-      await adminAction("update_mock_exams", { id, ...payload });
-      showMessage("تم تحديث الامتحان التجريبي.");
-    } else {
-      await adminAction("create_mock_exams", payload);
-      showMessage("تم إنشاء الامتحان التجريبي.");
-    }
-
-    closeModal("mockExamModal");
-    resetForm("mockExamForm", "mockExamId");
-    await loadMockExams();
-  });
-});
-
-async function assignMockExam(id) {
-  const exam = currentMockExams.find(item => item.id === id);
-  if (!exam) return;
-
-  if (!currentQuestions.length) await loadQuestions();
-
-  const existing = await adminAction("get_mock_exam_questions", {
-    mock_exam_id: id
-  });
-
-  const available = currentQuestions.filter(question => question.is_active !== false);
-
-  if (!available.length) {
-    showMessage("لا توجد أسئلة نشطة لإضافتها.");
-    return;
-  }
-
-  const selected = prompt(
-    "أدخل أرقام الأسئلة مفصولة بفواصل.\n" +
-    available.map((question, index) =>
-      `${index + 1}. ${question.question_text.slice(0, 80)}`
-    ).join("\n")
-  );
-
-  if (!selected) return;
-
-  const indexes = selected.split(",")
-    .map(value => Number(value.trim()) - 1)
-    .filter(index =>
-      Number.isInteger(index) && index >= 0 && index < available.length
-    );
-
-  if (!indexes.length) {
-    showMessage("لم يتم تحديد أرقام أسئلة صحيحة.");
-    return;
-  }
-
-  const questions = indexes.map(index => {
-    const question = available[index];
-    const old = (Array.isArray(existing) ? existing : [])
-      .find(item => item.question_id === question.id);
-
-    const marks = Number(prompt(
-      `حدد درجة السؤال:\n${question.question_text}`,
-      old?.marks || 1
-    ));
-
-    return {
-      question_id: question.id,
-      marks: Number.isFinite(marks) && marks > 0 ? marks : 1
-    };
-  });
-
-  await adminAction("assign_mock_exam_questions", {
-    mock_exam_id: id,
-    questions
-  });
-
-  showMessage("تم حفظ أسئلة الامتحان.");
-  await loadMockExams();
-}
-
-// ======================================
-// الاشتراكات
-// ======================================
-
-async function loadSubscriptions() {
-  setLoading("subscriptionsTableBody");
-
-  try {
-    const [subscriptions, students] = await Promise.all([
-      adminAction("list_subscriptions"),
-      adminAction("list_students")
-    ]);
-
-    currentStudents = Array.isArray(students) ? students : [];
-
-    const studentIds = new Set(
-      currentStudents.map(student => student.id).filter(Boolean)
-    );
-
-    currentSubscriptions = (
-      Array.isArray(subscriptions) ? subscriptions : []
-    ).filter(item => studentIds.has(item.student_id));
-
-    renderSubscriptions(currentSubscriptions);
-    updateSubscriptionCounts(currentSubscriptions);
-
-  } catch (error) {
-    console.error(error);
-    setError("subscriptionsTableBody", error.message);
-  }
-}
-
-function updateSubscriptionCounts(subscriptions) {
-  let trial = 0;
-  let active = 0;
-  let expired = 0;
-
-  subscriptions.forEach(subscription => {
-    const state = subscriptionState(subscription);
-
-    if (state.key === "trial") trial++;
-    if (state.key === "active") active++;
-    if (state.key === "expired") expired++;
-  });
-
-  const values = {
-    subscriptionActiveCount: active,
-    subscriptionTrialCount: trial,
-    subscriptionExpiredCount: expired,
-    activeSubscriptions: active,
-    trialSubscriptions: trial,
-    expiredSubscriptions: expired
-  };
-
-  Object.entries(values).forEach(([id, value]) => {
-    if ($(id)) $(id).textContent = value;
-  });
-}
-
-function renderSubscriptions(subscriptions) {
-  const body = $("subscriptionsTableBody");
-  if (!body) return;
-
-  const term = $("subscriptionSearch")?.value.trim().toLowerCase() || "";
-  const filter = $("subscriptionFilter")?.value || "all";
-
-  const filtered = subscriptions.filter(subscription => {
-    const profile = subscription.profiles || {};
-    const state = subscriptionState(subscription);
-
-    const matchesSearch =
-      String(profile.full_name || "").toLowerCase().includes(term) ||
-      String(profile.email || "").toLowerCase().includes(term);
-
-    return matchesSearch && (filter === "all" || state.key === filter);
-  });
-
-  if (!filtered.length) {
-    body.innerHTML = `<tr><td colspan="5">لا توجد اشتراكات مطابقة.</td></tr>`;
-    return;
-  }
-
-  body.innerHTML = filtered.map(subscription => {
-    const profile = subscription.profiles || {};
-    const state = subscriptionState(subscription);
-    const dates = getSubscriptionDates(subscription);
-    const remaining = getRemainingTime(dates.end, state);
-
-    return `
-      <tr>
-        <td>
-          <strong>${escapeHTML(profile.full_name || "طالب")}</strong><br>
-          <small>${escapeHTML(profile.email || "")}</small>
-        </td>
-        <td>${escapeHTML(state.label)}</td>
-        <td>${formatDate(dates.start)}</td>
-        <td>
-          ${formatDate(dates.end)}<br>
-          <small style="color:${remaining.color}">
-            ${escapeHTML(remaining.text)}
-          </small>
-        </td>
-        <td>
-          <button type="button" class="secondary-btn subscription-action"
-            data-action="activate" data-student="${escapeHTML(subscription.student_id)}">
-            تفعيل 30 يوماً
-          </button>
-          <button type="button" class="secondary-btn subscription-action"
-            data-action="extend" data-student="${escapeHTML(subscription.student_id)}">
-            تجديد 30 يوماً
-          </button>
-          <button type="button" class="secondary-btn subscription-action"
-            data-action="cancel" data-student="${escapeHTML(subscription.student_id)}">
-            إلغاء
-          </button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
-
-$("subscriptionSearch")?.addEventListener("input", () => {
-  renderSubscriptions(currentSubscriptions);
-});
-
-$("subscriptionFilter")?.addEventListener("change", () => {
-  renderSubscriptions(currentSubscriptions);
-});
-
-$("refreshSubscriptions")?.addEventListener("click", loadSubscriptions);
-
-$("subscriptionsTableBody")?.addEventListener("click", async event => {
-  const button = event.target.closest(".subscription-action");
-  if (!button) return;
-
-  const action = button.dataset.action;
-  const studentId = button.dataset.student;
-
-  if (!currentStudents.some(student => student.id === studentId)) {
-    showMessage("لا يمكن تنفيذ الاشتراك إلا لحساب طالب.");
-    return;
-  }
-
-  const messages = {
-    activate: "هل تريد تفعيل اشتراك الطالب لمدة 30 يوماً؟",
-    extend: "هل تريد تمديد الاشتراك 30 يوماً؟",
-    cancel: "هل تريد إلغاء اشتراك الطالب؟"
-  };
-
-  if (!messages[action] || !confirm(messages[action])) return;
-
-  button.disabled = true;
-
-  try {
-    const actions = {
-      activate: "activate_subscription",
-      extend: "extend_subscription",
-      cancel: "cancel_subscription"
-    };
-
-    await adminAction(actions[action], {
-      student_id: studentId,
-      days: 30
-    });
-
-    showMessage("تم تنفيذ العملية بنجاح.");
-    await loadSubscriptions();
-    await loadReports();
-
-  } catch (error) {
-    console.error(error);
-    showMessage(error.message);
-    button.disabled = false;
-  }
-});
-
-// ======================================
-// الإعلانات
-// ======================================
-
-async function loadAnnouncements() {
-  setLoading("announcementsTableBody");
-
-  try {
-    const result = await adminAction("list_announcements");
-    currentAnnouncements = Array.isArray(result) ? result : [];
-
-    const body = $("announcementsTableBody");
-    if (!body) return;
-
-    if (!currentAnnouncements.length) {
-      body.innerHTML = `<tr><td colspan="5">لا توجد إعلانات حالياً.</td></tr>`;
-      return;
-    }
-
-    body.innerHTML = currentAnnouncements.map(item => `
-      <tr>
-        <td>${escapeHTML(item.title)}</td>
-        <td>${escapeHTML(item.content)}</td>
-        <td>${item.is_active ? "نشط" : "غير نشط"}</td>
-        <td>${formatDate(item.created_at)}</td>
-        <td>${actionButtons("announcement", item.id)}</td>
-      </tr>
-    `).join("");
-
-  } catch (error) {
-    console.error(error);
-    setError("announcementsTableBody", error.message);
-  }
-}
-
-$("addAnnouncementBtn")?.addEventListener("click", () => {
-  resetForm("announcementForm", "announcementId");
-  setChecked("announcementActive", true);
-  openModal("announcementModal");
-});
-
-function editAnnouncement(id) {
-  const item = currentAnnouncements.find(entry => entry.id === id);
-  if (!item) return;
-
-  setValue("announcementId", item.id);
-  setValue("announcementTitle", item.title);
-  setValue("announcementContent", item.content);
-  setChecked("announcementActive", item.is_active);
-
-  openModal("announcementModal");
-}
-
-$("announcementForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  await runForm(event.submitter, async () => {
-    const id = $("announcementId")?.value;
-    const title = $("announcementTitle")?.value.trim();
-    const content = $("announcementContent")?.value.trim();
-
-    if (!title || !content) {
-      throw new Error("أدخل عنوان الإعلان ومحتواه.");
-    }
-
-    const payload = {
-      title,
-      content,
-      is_active: $("announcementActive")?.checked ?? true
-    };
-
-    if (id) {
-      await adminAction("update_announcements", { id, ...payload });
-      showMessage("تم تحديث الإعلان.");
-    } else {
-      await adminAction("create_announcements", payload);
-      showMessage("تم نشر الإعلان.");
-    }
-
-    closeModal("announcementModal");
-    resetForm("announcementForm", "announcementId");
-    await loadAnnouncements();
-  });
-});
-
-// ======================================
-// سجل النشاط
-// ======================================
-
-async function loadAuditLogs() {
-  setLoading("auditTableBody");
-
-  try {
-    const logs = await adminAction("list_audit_logs", { limit: 100 });
-
-    const body = $("auditTableBody");
-    if (!body) return;
-
-    if (!logs?.length) {
-      body.innerHTML = `<tr><td colspan="5">لا توجد سجلات حالياً.</td></tr>`;
-      return;
-    }
-
-    body.innerHTML = logs.map(log => `
-      <tr>
-        <td>${escapeHTML(log.action)}</td>
-        <td>${escapeHTML(log.resource)}</td>
-        <td>${escapeHTML(log.target_id || "—")}</td>
-        <td>${escapeHTML(JSON.stringify(log.details || {}))}</td>
-        <td>${formatDate(log.created_at)}</td>
-      </tr>
-    `).join("");
-
-  } catch (error) {
-    console.error(error);
-    setError("auditTableBody", error.message);
-  }
-}
-
-// ======================================
-// أحداث التعديل والحذف العامة
-// ======================================
-
-document.addEventListener("click", async event => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-
-  const editButton = target.closest("[data-edit]");
-  const deleteButton = target.closest("[data-delete]");
-  const statusButton = target.closest("[data-student-status]");
-  const examButton = target.closest("[data-open-exam]");
-  const assignButton = target.closest("[data-assign-mock]");
-
-  try {
-    if (editButton) {
-      const type = editButton.dataset.edit;
-      const id = editButton.dataset.id;
-
-      const editors = {
-        student: editStudent,
-        moderator: editModerator,
-        subject: editSubject,
-        question: editQuestion,
-        "previous-exam": editPreviousExam,
-        "mock-exam": editMockExam,
-        announcement: editAnnouncement
-      };
-
-      if (editors[type]) await editors[type](id);
-    }
-
-    if (deleteButton) {
-      const type = deleteButton.dataset.delete;
-      const id = deleteButton.dataset.id;
-
-      if (!confirm("هل أنت متأكد من حذف هذا العنصر؟")) return;
-
-      const actions = {
-        student: async () => adminAction("delete_student", {
-          student_id: id,
-          confirm: true
-        }),
-        moderator: async () => adminAction("delete_moderator", {
-          moderator_id: id
-        }),
-        subject: async () => adminAction("delete_subjects", { id }),
-        question: async () => adminAction("delete_questions", { id }),
-        "previous-exam": async () => adminAction("delete_previous_exam", { id }),
-        "mock-exam": async () => adminAction("delete_mock_exams", { id }),
-        announcement: async () => adminAction("delete_announcements", { id })
-      };
-
-      if (!actions[type]) return;
-
-      await actions[type]();
-      showMessage("تم الحذف بنجاح.");
-
-      const reloaders = {
-        student: loadStudents,
-        moderator: loadModerators,
-        subject: loadSubjects,
-        question: loadQuestions,
-        "previous-exam": loadPreviousExams,
-        "mock-exam": loadMockExams,
-        announcement: loadAnnouncements
-      };
-
-      await reloaders[type]?.();
-      await loadReports();
-    }
-
-    if (statusButton) {
-      const id = statusButton.dataset.studentStatus;
-      const activate = statusButton.dataset.active === "true";
-
-      if (!confirm(
-        activate ? "هل تريد تفعيل الطالب؟" : "هل تريد تعطيل الطالب؟"
-      )) return;
-
-      await adminAction(
-        activate ? "activate_student" : "disable_student",
-        { student_id: id }
-      );
-
-      showMessage("تم تحديث حالة الطالب.");
-      await loadStudents();
-    }
-
-    if (examButton) {
-      const result = await adminAction("previous_exam_signed_url", {
-        id: examButton.dataset.openExam,
-        kind: examButton.dataset.kind
-      });
-
-      if (!result?.signed_url) {
-        throw new Error("لم يتم العثور على رابط الملف.");
-      }
-
-      window.open(result.signed_url, "_blank", "noopener");
-    }
-
-    if (assignButton) {
-      await assignMockExam(assignButton.dataset.assignMock);
-    }
-
-  } catch (error) {
-    console.error(error);
-    showMessage(error.message || "تعذر تنفيذ العملية.");
-  }
-});
-
-// ======================================
-// إغلاق النوافذ
-// ======================================
-
-document.querySelectorAll("[data-close-modal]").forEach(button => {
-  button.addEventListener("click", () => {
-    const modal = button.closest(".admin-modal, .modal");
-    if (modal) closeModal(modal.id);
-  });
-});
-
-document.querySelectorAll(".admin-modal, .modal").forEach(modal => {
-  modal.addEventListener("click", event => {
-    if (event.target === modal) closeModal(modal.id);
-  });
-});
-
-// ======================================
-// تشغيل لوحة الإدارة
-// ======================================
-
-async function initializeAdminDashboard() {
-  ensureModeratorIdField();
-
-  const allowed = await verifyAdmin();
-  if (!allowed) return;
-
-  showSection("overview");
-  await loadReports();
-}
-
-initializeAdminDashboard();
