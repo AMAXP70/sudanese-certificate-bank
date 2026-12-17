@@ -78,6 +78,138 @@ function setError(id, message) {
 }
 
 // ======================================
+// تفاصيل حالة الاشتراك
+// ======================================
+
+function getSubscriptionDates(subscription) {
+  const isTrial = subscription.status === "trial";
+
+  return {
+    start: isTrial
+      ? subscription.trial_started_at
+      : subscription.created_at,
+
+    end: isTrial
+      ? subscription.trial_ends_at
+      : subscription.subscription_ends_at
+  };
+}
+
+function subscriptionState(subscription) {
+  const now = Date.now();
+
+  if (subscription.status === "cancelled") {
+    return {
+      key: "cancelled",
+      label: "ملغى"
+    };
+  }
+
+  if (
+    subscription.status === "trial" &&
+    subscription.trial_ends_at &&
+    new Date(subscription.trial_ends_at).getTime() > now
+  ) {
+    return {
+      key: "trial",
+      label: "فترة تجريبية"
+    };
+  }
+
+  if (
+    subscription.status === "active" &&
+    subscription.subscription_ends_at &&
+    new Date(subscription.subscription_ends_at).getTime() > now
+  ) {
+    return {
+      key: "active",
+      label: "نشط"
+    };
+  }
+
+  return {
+    key: "expired",
+    label: "منتهي"
+  };
+}
+
+function getRemainingTime(endDate, state) {
+  if (state.key === "cancelled") {
+    return {
+      text: "الاشتراك ملغى",
+      color: "#e0a44d"
+    };
+  }
+
+  if (!endDate) {
+    return {
+      text: "لا يوجد تاريخ انتهاء",
+      color: "#999"
+    };
+  }
+
+  const end = new Date(endDate).getTime();
+
+  if (Number.isNaN(end)) {
+    return {
+      text: "تاريخ غير صالح",
+      color: "#999"
+    };
+  }
+
+  const difference = end - Date.now();
+
+  if (difference <= 0) {
+    const elapsed = Math.abs(difference);
+    const days = Math.floor(elapsed / 86400000);
+    const hours = Math.floor(
+      (elapsed % 86400000) / 3600000
+    );
+
+    if (days === 0 && hours === 0) {
+      return {
+        text: "انتهى الاشتراك للتو",
+        color: "#e16b6b"
+      };
+    }
+
+    return {
+      text: `انتهى منذ ${days} يوم و${hours} ساعة`,
+      color: "#e16b6b"
+    };
+  }
+
+  const days = Math.floor(difference / 86400000);
+  const hours = Math.floor(
+    (difference % 86400000) / 3600000
+  );
+
+  if (days > 0) {
+    return {
+      text: `متبقي ${days} يوم و${hours} ساعة`,
+      color: "#55bd86"
+    };
+  }
+
+  if (hours > 0) {
+    return {
+      text: `متبقي ${hours} ساعة`,
+      color: "#e0a44d"
+    };
+  }
+
+  const minutes = Math.max(
+    1,
+    Math.floor((difference % 3600000) / 60000)
+  );
+
+  return {
+    text: `متبقي ${minutes} دقيقة`,
+    color: "#e0a44d"
+  };
+}
+
+// ======================================
 // الاتصال بالخدمة الخلفية
 // ======================================
 
@@ -586,44 +718,6 @@ async function loadMockExams() {
 // الاشتراكات
 // ======================================
 
-function subscriptionState(subscription) {
-  const now = Date.now();
-
-  if (subscription.status === "cancelled") {
-    return {
-      key: "cancelled",
-      label: "ملغى"
-    };
-  }
-
-  if (
-    subscription.status === "trial" &&
-    subscription.trial_ends_at &&
-    new Date(subscription.trial_ends_at).getTime() > now
-  ) {
-    return {
-      key: "trial",
-      label: "فترة تجريبية"
-    };
-  }
-
-  if (
-    subscription.status === "active" &&
-    subscription.subscription_ends_at &&
-    new Date(subscription.subscription_ends_at).getTime() > now
-  ) {
-    return {
-      key: "active",
-      label: "نشط"
-    };
-  }
-
-  return {
-    key: "expired",
-    label: "منتهي"
-  };
-}
-
 async function loadSubscriptions() {
   setLoading("subscriptionsTableBody");
 
@@ -731,16 +825,17 @@ function renderSubscriptions(subscriptions) {
   body.innerHTML = filtered.map(subscription => {
     const profile = subscription.profiles || {};
     const state = subscriptionState(subscription);
+    const dates = getSubscriptionDates(subscription);
 
-    const startDate =
-      state.key === "trial"
-        ? subscription.trial_started_at
-        : subscription.created_at;
+    const remaining = getRemainingTime(
+      dates.end,
+      state
+    );
 
-    const endDate =
-      state.key === "trial"
-        ? subscription.trial_ends_at
-        : subscription.subscription_ends_at;
+    const startDescription =
+      subscription.status === "trial"
+        ? "بداية الفترة التجريبية"
+        : "تاريخ إنشاء سجل الاشتراك";
 
     return `
       <tr>
@@ -750,11 +845,30 @@ function renderSubscriptions(subscriptions) {
           <small>${escapeHTML(profile.email || "")}</small>
         </td>
 
-        <td>${escapeHTML(state.label)}</td>
+        <td>
+          <strong>${escapeHTML(state.label)}</strong>
+        </td>
 
-        <td>${formatDate(startDate)}</td>
+        <td>
+          ${formatDate(dates.start)}
+          <br>
+          <small style="color:#999">
+            ${escapeHTML(startDescription)}
+          </small>
+        </td>
 
-        <td>${formatDate(endDate)}</td>
+        <td>
+          ${formatDate(dates.end)}
+          <br>
+          <small style="
+            display:inline-block;
+            margin-top:5px;
+            color:${remaining.color};
+            font-weight:600;
+          ">
+            ${escapeHTML(remaining.text)}
+          </small>
+        </td>
 
         <td>
           <button
