@@ -7,17 +7,21 @@
   <meta name="theme-color" content="#17191b">
   <meta name="description" content="بنك الشهادة السودانية — امتحاناتك السابقة طريقك للتفوق.">
   <title>بنك الشهادة السودانية</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="index.css">
 </head>
+
 <body>
 
+  <!-- ================= HEADER ================= -->
   <header class="site-header">
     <div class="container nav-wrap">
 
-      <a class="brand" href="#home" aria-label="بنك الشهادة السودانية - الرئيسية">
+      <a class="brand" href="index.html" aria-label="بنك الشهادة السودانية - الرئيسية">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64">
             <path d="M8 19.5c9-3 17-1.5 24 4.5v29c-7-6-15-7.5-24-4.5z"/>
@@ -27,6 +31,7 @@
             <circle cx="51" cy="30" r="2.5"/>
           </svg>
         </span>
+
         <span class="brand-copy">
           <strong>بنك الشهادة السودانية</strong>
           <small>SUDANESE CERTIFICATE BANK</small>
@@ -37,24 +42,29 @@
         aria-label="فتح القائمة"
         aria-expanded="false"
         aria-controls="sideMenu">
-        <span></span><span></span><span></span>
+        <span></span>
+        <span></span>
+        <span></span>
       </button>
 
       <nav class="main-nav" aria-label="التنقل الرئيسي">
-        <a href="#home">الرئيسية</a>
-        <a href="#features">مميزات المنصة</a>
-        <a href="#subjects">المواد</a>
+        <a href="index.html">الرئيسية</a>
+        <a href="#platform-sections">أقسام المنصة</a>
+        <a href="subjects.html">المواد الدراسية</a>
         <a href="#how">كيف تبدأ؟</a>
       </nav>
 
-      <a class="nav-cta" href="#start">ابدأ المراجعة <span>←</span></a>
+      <a class="nav-cta" href="login.html">
+        تسجيل الدخول <span>←</span>
+      </a>
+
     </div>
   </header>
 
-  <!-- خلفية القائمة الجانبية -->
+
+  <!-- ================= SIDE MENU ================= -->
   <div class="menu-overlay" id="menuOverlay"></div>
 
-  <!-- القائمة الجانبية -->
   <aside class="side-menu" id="sideMenu"
     aria-hidden="true"
     aria-label="القائمة الجانبية">
@@ -65,6 +75,7 @@
         aria-label="إغلاق القائمة">×</button>
 
       <div class="side-brand">
+
         <span class="side-brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64">
             <path d="M8 19.5c9-3 17-1.5 24 4.5v29c-7-6-15-7.5-24-4.5z"/>
@@ -78,49 +89,81 @@
           <strong>بنك الشهادة السودانية</strong>
           <small>SUDANESE CERTIFICATE BANK</small>
         </div>
+
       </div>
 
       <p class="side-welcome">
         كل خطوة في مراجعتك تقرّبك من هدفك
       </p>
+
     </div>
+
 
     <div class="side-menu-content">
 
       <div class="menu-section-title">القائمة الرئيسية</div>
 
-      <a class="side-link active" href="#home">
+      <a class="side-link active" href="index.html">
         <span class="side-icon">⌂</span>
         <span>الرئيسية</span>
       </a>
 
-      <a class="side-link" href="#features">
-        <span class="side-icon">▤</span>
-        <span>مميزات المنصة</span>
-      </a>
-
-      <a class="side-link" href="#subjects">
+      <a class="side-link" href="subjects.html">
         <span class="side-icon">▣</span>
         <span>المواد الدراسية</span>
       </a>
 
-      <a class="side-link" href="#how">
-        <span class="side-icon">☷</span>
-        <span>كيف تبدأ؟</span>
+      <a class="side-link" href="past-exams.html">
+        <span class="side-icon">▤</span>
+        <span>الامتحانات السابقة</span>
+      </a>
+
+      <a class="side-link" href="question-bank.html">
+        <span class="side-icon">✎</span>
+        <span>بنك الأسئلة التفاعلي</span>
+      </a>
+
+      <a class="side-link" href="reviews.html">
+        <span class="side-icon">✦</span>
+        <span>الترشيحات والمراجعات</span>
+      </a>
+
+      <a class="side-link" href="mock-exams.html">
+        <span class="side-icon">◷</span>
+        <span>الامتحانات التجريبية</span>
       </a>
 
       <div class="menu-divider"></div>
 
       <div class="menu-section-title">حسابك الشخصي</div>
 
-      <a class="side-link" href="#start">
+      <a class="side-link" href="student-dashboard.html">
+        <span class="side-icon">♙</span>
+        <span>حساب الطالب</span>
+      </a>
+
+      <a class="side-link" href="login.html">
         <span class="side-icon">⇥</span>
         <span>تسجيل الدخول</span>
       </a>
 
-      <a class="side-link side-link-gold" href="#start">
+      <a class="side-link side-link-gold" href="signup.html">
         <span class="side-icon">＋</span>
-        <span>إنشاء حساب</span>
+        <span>إنشاء حساب جديد</span>
+      </a>
+
+      <div class="menu-divider"></div>
+
+      <div class="menu-section-title">إدارة المنصة</div>
+
+      <a class="side-link" href="supervisor-dashboard.html">
+        <span class="side-icon">◈</span>
+        <span>لوحة المشرف</span>
+      </a>
+
+      <a class="side-link" href="admin-dashboard.html">
+        <span class="side-icon">⚙</span>
+        <span>لوحة تحكم الإدارة</span>
       </a>
 
       <div class="side-help">
@@ -133,15 +176,18 @@
 
     </div>
 
+
     <div class="side-menu-footer">
       © <span id="menuYear"></span> بنك الشهادة السودانية
     </div>
 
   </aside>
 
+
+  <!-- ================= MAIN ================= -->
   <main>
 
-    <!-- الواجهة الرئيسية -->
+    <!-- HERO -->
     <section class="hero" id="home">
 
       <div class="hero-glow"></div>
@@ -161,19 +207,21 @@
           </h1>
 
           <p class="hero-lead">
-            كل ما تحتاجه لمراجعتك في مكان واحد:
-            امتحانات سابقة، بنك أسئلة، واختبارات تجريبية
-            تساعدك تعرف مستواك وتتقدم.
+            كل ما تحتاجه للاستعداد للشهادة السودانية في مكان واحد:
+            المواد الدراسية، الامتحانات السابقة، بنك الأسئلة،
+            المراجعات والاختبارات التجريبية.
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#subjects">
+
+            <a class="btn btn-gold" href="subjects.html">
               اكتشف المواد <span>←</span>
             </a>
 
-            <a class="btn btn-outline" href="#how">
-              كيف تعمل المنصة؟
+            <a class="btn btn-outline" href="#platform-sections">
+              استكشف المنصة
             </a>
+
           </div>
 
           <div class="hero-note">
@@ -182,6 +230,7 @@
           </div>
 
         </div>
+
 
         <div class="hero-art" aria-label="بطاقة تعليمية توضيحية">
 
@@ -205,14 +254,17 @@
             <div class="study-line"></div>
 
             <div class="study-stats">
+
               <div>
                 <strong>أسئلة</strong>
                 <small>تدرّب باستمرار</small>
               </div>
+
               <div>
                 <strong>اختبارات</strong>
                 <small>قِس مستواك</small>
               </div>
+
             </div>
 
           </div>
@@ -226,12 +278,17 @@
           </div>
 
         </div>
+
       </div>
 
       <div class="hero-bottom-line"></div>
+
     </section>
 
+
+    <!-- TRUST STRIP -->
     <section class="trust-strip">
+
       <div class="container trust-inner">
         <span>منصة مراجعة متكاملة</span>
         <i></i>
@@ -239,135 +296,177 @@
         <i></i>
         <span>متابعة للتقدم</span>
       </div>
+
     </section>
 
-    <!-- المميزات -->
-    <section class="section" id="features">
+
+    <!-- PLATFORM SECTIONS -->
+    <section class="section" id="platform-sections">
 
       <div class="container">
 
         <div class="section-heading">
-          <span class="section-kicker">ماذا ستجد هنا؟</span>
-          <h2>مراجعتك أصبحت <span>أكثر تنظيماً</span></h2>
+
+          <span class="section-kicker">اكتشف المنصة</span>
+
+          <h2>
+            كل ما تحتاجه <span>في مكان واحد</span>
+          </h2>
+
           <p>
-            أدوات تساعدك على المذاكرة والممارسة ومراجعة أدائك في مكان واحد.
+            اختر القسم الذي تريد استخدامه وابدأ رحلتك نحو التفوق.
           </p>
+
         </div>
+
 
         <div class="feature-grid">
 
-          <article class="feature-card">
+          <a class="feature-card" href="subjects.html">
+            <div class="feature-icon">▣</div>
+            <h3>المواد الدراسية</h3>
+            <p>
+              تصفح المواد الدراسية وانتقل إلى محتوى كل مادة.
+            </p>
+            <span class="card-arrow">←</span>
+          </a>
+
+
+          <a class="feature-card" href="past-exams.html">
             <div class="feature-icon">▤</div>
             <h3>الامتحانات السابقة</h3>
             <p>
-              ارجع إلى امتحانات الأعوام السابقة ونظّم مراجعتك حسب المادة والسنة.
+              استعرض امتحانات الشهادة السودانية حسب المادة والسنة.
             </p>
             <span class="card-arrow">←</span>
-          </article>
+          </a>
 
-          <article class="feature-card featured">
+
+          <a class="feature-card featured" href="question-bank.html">
             <div class="feature-icon">✎</div>
-            <h3>بنك الأسئلة</h3>
+            <h3>بنك الأسئلة التفاعلي</h3>
             <p>
-              تدرّب على أسئلة متنوعة، واعرف الإجابة الصحيحة وراجع الشرح.
+              تدرب على الأسئلة واكتشف الإجابات الصحيحة وراجع مستواك.
             </p>
             <span class="card-arrow">←</span>
-          </article>
+          </a>
 
-          <article class="feature-card">
+
+          <a class="feature-card" href="reviews.html">
+            <div class="feature-icon">✦</div>
+            <h3>الترشيحات والمراجعات</h3>
+            <p>
+              اطلع على المراجعات والترشيحات التي توفرها المنصة.
+            </p>
+            <span class="card-arrow">←</span>
+          </a>
+
+
+          <a class="feature-card" href="mock-exams.html">
             <div class="feature-icon">◷</div>
-            <h3>الاختبارات التجريبية</h3>
+            <h3>الامتحانات التجريبية</h3>
             <p>
-              اختبر نفسك بوقت محدد، ثم راجع نتيجتك وإجاباتك بعد الانتهاء.
+              أدِّ امتحانات تجريبية بوقت محدد وتعرّف على نتيجتك.
             </p>
             <span class="card-arrow">←</span>
-          </article>
+          </a>
 
-          <article class="feature-card">
+
+          <a class="feature-card" href="student-dashboard.html">
             <div class="feature-icon">↗</div>
-            <h3>متابعة التقدم</h3>
+            <h3>حساب الطالب وإحصائياته</h3>
             <p>
-              تابع محاولاتك ومستوى أدائك لتعرف الجوانب التي تحتاج إلى مراجعة.
+              تابع نتائجك ومحاولاتك ومستوى تقدمك في المنصة.
             </p>
             <span class="card-arrow">←</span>
-          </article>
+          </a>
+
+
+          <a class="feature-card" href="supervisor-dashboard.html">
+            <div class="feature-icon">◈</div>
+            <h3>لوحة المشرف</h3>
+            <p>
+              مساحة خاصة للمشرف لمتابعة المهام والمحتوى المسند إليه.
+            </p>
+            <span class="card-arrow">←</span>
+          </a>
+
+
+          <a class="feature-card" href="admin-dashboard.html">
+            <div class="feature-icon">⚙</div>
+            <h3>لوحة تحكم الإدارة</h3>
+            <p>
+              إدارة المنصة والطلاب والمشرفين والمواد والمحتوى.
+            </p>
+            <span class="card-arrow">←</span>
+          </a>
 
         </div>
+
       </div>
+
     </section>
 
-    <!-- المواد الدراسية -->
-    <section class="section subjects-section" id="subjects">
+
+    <!-- ACCOUNT SECTION -->
+    <section class="section subjects-section" id="account">
 
       <div class="container">
 
         <div class="section-heading">
-          <span class="section-kicker">ابدأ من مادتك</span>
-          <h2>موادك الدراسية، <span>في مكان واحد</span></h2>
+
+          <span class="section-kicker">انضم إلى المنصة</span>
+
+          <h2>
+            ابدأ رحلتك <span>من هنا</span>
+          </h2>
+
           <p>
-            ستظهر المواد المتاحة ومحتوياتها بعد تجهيزها وإضافتها من إدارة المنصة.
+            أنشئ حسابك كطالب أو سجّل الدخول لمتابعة مراجعتك.
           </p>
+
         </div>
 
-        <div class="subject-grid">
 
-          <div class="subject-card">
-            <span class="subject-number">01</span>
-            <span class="subject-icon">∑</span>
-            <h3>الرياضيات</h3>
-            <small>Math</small>
-          </div>
+        <div class="feature-grid">
 
-          <div class="subject-card">
-            <span class="subject-number">02</span>
-            <span class="subject-icon">⚛</span>
-            <h3>الفيزياء</h3>
-            <small>Physics</small>
-          </div>
+          <a class="feature-card featured" href="signup.html">
+            <div class="feature-icon">＋</div>
+            <h3>إنشاء حساب طالب</h3>
+            <p>
+              أنشئ حسابك لتتمكن من استخدام خدمات المنصة وحفظ تقدمك.
+            </p>
+            <span class="card-arrow">←</span>
+          </a>
 
-          <div class="subject-card">
-            <span class="subject-number">03</span>
-            <span class="subject-icon">⌬</span>
-            <h3>الكيمياء</h3>
-            <small>Chemistry</small>
-          </div>
 
-          <div class="subject-card">
-            <span class="subject-number">04</span>
-            <span class="subject-icon">❋</span>
-            <h3>الأحياء</h3>
-            <small>Biology</small>
-          </div>
-
-          <div class="subject-card">
-            <span class="subject-number">05</span>
-            <span class="subject-icon">ع</span>
-            <h3>اللغة العربية</h3>
-            <small>Arabic</small>
-          </div>
-
-          <div class="subject-card">
-            <span class="subject-number">06</span>
-            <span class="subject-icon">A</span>
-            <h3>اللغة الإنجليزية</h3>
-            <small>English</small>
-          </div>
+          <a class="feature-card" href="login.html">
+            <div class="feature-icon">⇥</div>
+            <h3>تسجيل الدخول</h3>
+            <p>
+              ادخل إلى حسابك للوصول إلى الخدمات المتاحة لك.
+            </p>
+            <span class="card-arrow">←</span>
+          </a>
 
         </div>
 
         <p class="subject-disclaimer">
-          المواد المعروضة هنا أمثلة أولية، وسيتم اعتماد القائمة النهائية وفق المنهج المعتمد.
+          حسابات المشرفين والإدارة تُنشأ وتُدار بصلاحيات خاصة.
         </p>
 
       </div>
+
     </section>
 
-    <!-- كيف تبدأ -->
+
+    <!-- HOW TO START -->
     <section class="section how-section" id="how">
 
       <div class="container how-grid">
 
         <div>
+
           <span class="section-kicker">بخطوات بسيطة</span>
 
           <h2>
@@ -377,13 +476,15 @@
 
           <p class="how-copy">
             أنشئ حسابك، اختر المادة التي تريد مراجعتها،
-            ثم ابدأ التدريب وتابع تقدمك من لوحة الطالب.
+            ثم ابدأ التدريب وتابع تقدمك من حساب الطالب.
           </p>
 
-          <a class="btn btn-gold" href="#start">
-            أنا جاهز أبدأ <span>←</span>
+          <a class="btn btn-gold" href="signup.html">
+            أنشئ حسابك الآن <span>←</span>
           </a>
+
         </div>
+
 
         <div class="steps">
 
@@ -395,6 +496,7 @@
             </div>
           </div>
 
+
           <div class="step">
             <b>02</b>
             <div>
@@ -402,6 +504,7 @@
               <p>انتقل إلى المادة والموضوع الذي تريد مراجعته.</p>
             </div>
           </div>
+
 
           <div class="step">
             <b>03</b>
@@ -412,37 +515,46 @@
           </div>
 
         </div>
+
       </div>
+
     </section>
 
-    <!-- الدعوة للبدء -->
-    <section class="final-cta" id="start">
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
 
       <div class="container final-cta-inner">
 
         <div>
+
           <span class="section-kicker">مستقبلك يبدأ بخطوة</span>
+
           <h2>استعد اليوم، وكن أقرب لهدفك.</h2>
+
           <p>
             بنك الشهادة السودانية — امتحاناتك السابقة.. طريقك للتفوق
           </p>
+
         </div>
 
-        <a class="btn btn-dark" href="#home">
-          العودة إلى الأعلى <span>↑</span>
+        <a class="btn btn-dark" href="signup.html">
+          ابدأ الآن <span>←</span>
         </a>
 
       </div>
+
     </section>
 
   </main>
 
-  <!-- التذييل -->
+
+  <!-- ================= FOOTER ================= -->
   <footer class="site-footer">
 
     <div class="container footer-inner">
 
-      <a class="brand" href="#home">
+      <a class="brand" href="index.html">
 
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64">
@@ -460,13 +572,16 @@
 
       </a>
 
+
       <p>
         © <span id="year"></span>
         بنك الشهادة السودانية. جميع الحقوق محفوظة.
       </p>
 
     </div>
+
   </footer>
+
 
   <script src="index.js"></script>
 
