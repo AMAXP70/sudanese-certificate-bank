@@ -1,4 +1,3 @@
-
 import { supabase } from "./supabase.js";
 
 const ADMIN_SERVICE = "admin-service";
@@ -619,8 +618,225 @@ $("studentForm")?.addEventListener("submit", async event => {
 });
 
 // ======================================
-// المشرفون
+// المشرفون - نظام الصلاحيات المبسط
 // ======================================
+
+// كل قسم رئيسي مرتبط بالموارد والعمليات التي تقبلها الخدمة الخلفية.
+// لا نرسل أسماء أقسام مختصرة للخدمة؛ بل نرسل resource/action لكل عملية.
+
+const MODERATOR_PERMISSION_SECTIONS = [
+  {
+    id: "subjects",
+    label: "إدارة المواد",
+    description: "عرض وإضافة وتعديل وحذف المواد والموضوعات.",
+    permissions: [
+      ["subjects", "view"],
+      ["subjects", "create"],
+      ["subjects", "update"],
+      ["subjects", "delete"],
+      ["topics", "view"],
+      ["topics", "create"],
+      ["topics", "update"],
+      ["topics", "delete"]
+    ]
+  },
+  {
+    id: "questions",
+    label: "إدارة الأسئلة",
+    description: "عرض وإضافة وتعديل وحذف الأسئلة.",
+    permissions: [
+      ["questions", "view"],
+      ["questions", "create"],
+      ["questions", "update"],
+      ["questions", "delete"]
+    ]
+  },
+  {
+    id: "previous_exams",
+    label: "إدارة الامتحانات السابقة",
+    description: "عرض ورفع وتعديل وحذف الامتحانات السابقة.",
+    permissions: [
+      ["previous_exams", "view"],
+      ["previous_exams", "create"],
+      ["previous_exams", "update"],
+      ["previous_exams", "delete"]
+    ]
+  },
+  {
+    id: "mock_exams",
+    label: "إدارة الامتحانات التجريبية",
+    description: "عرض وإنشاء وتعديل وحذف الامتحانات وإضافة الأسئلة إليها.",
+    permissions: [
+      ["mock_exams", "view"],
+      ["mock_exams", "create"],
+      ["mock_exams", "update"],
+      ["mock_exams", "delete"]
+    ]
+  },
+  {
+    id: "students",
+    label: "إدارة الطلاب",
+    description: "عرض وإضافة وتعديل وحذف وتفعيل وتعطيل حسابات الطلاب.",
+    permissions: [
+      ["students", "view"],
+      ["students", "create"],
+      ["students", "update"],
+      ["students", "delete"],
+      ["students", "activate"],
+      ["students", "disable"]
+    ]
+  },
+  {
+    id: "subscriptions",
+    label: "إدارة الاشتراكات",
+    description: "عرض الاشتراكات وتفعيلها وتجديدها وإلغاؤها.",
+    permissions: [
+      ["subscriptions", "view"],
+      ["subscriptions", "activate"],
+      ["subscriptions", "extend"],
+      ["subscriptions", "cancel"]
+    ]
+  }
+];
+
+let editingModeratorOriginalPermissions = [];
+
+function normalizeModeratorPermissions(permissions) {
+  if (!Array.isArray(permissions)) return [];
+
+  const normalized = permissions
+    .filter(item =>
+      item &&
+      typeof item.resource === "string" &&
+      typeof item.action === "string"
+    )
+    .map(item => ({
+      resource: item.resource,
+      action: item.action
+    }));
+
+  const unique = new Map();
+
+  normalized.forEach(item => {
+    unique.set(`${item.resource}:${item.action}`, item);
+  });
+
+  return [...unique.values()];
+}
+
+function moderatorPermissionKey(permission) {
+  return `${permission.resource}:${permission.action}`;
+}
+
+function getSectionPermissionKeys(section) {
+  return section.permissions.map(([resource, action]) =>
+    `${resource}:${action}`
+  );
+}
+
+function renderModeratorPermissionSections() {
+  const container = $("moderatorPermissions");
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="moderator-permission-sections"
+      style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:12px;margin-top:10px">
+
+      ${MODERATOR_PERMISSION_SECTIONS.map(section => `
+        <label class="moderator-permission-card"
+          style="display:block;border:1px solid rgba(150,150,150,.3);
+          border-radius:10px;padding:13px;cursor:pointer">
+
+          <span style="display:flex;align-items:center;gap:9px">
+            <input
+              type="checkbox"
+              name="moderator_section_permissions"
+              value="${escapeHTML(section.id)}"
+              style="width:18px;height:18px;flex-shrink:0"
+            >
+            <strong>${escapeHTML(section.label)}</strong>
+          </span>
+
+          <small style="display:block;margin-top:8px;opacity:.75;line-height:1.6">
+            ${escapeHTML(section.description)}
+          </small>
+        </label>
+      `).join("")}
+
+    </div>
+    <small style="display:block;margin-top:10px;opacity:.7">
+      تفعيل القسم يمنح المشرف جميع صلاحياته، وإلغاء التفعيل يسحب صلاحياته.
+    </small>
+  `;
+}
+
+function getSelectedModeratorPermissions() {
+  const selectedSections = [
+    ...document.querySelectorAll(
+      '#moderatorPermissions input[name="moderator_section_permissions"]:checked'
+    )
+  ].map(input => input.value);
+
+  const selectedKeys = new Set();
+
+  MODERATOR_PERMISSION_SECTIONS.forEach(section => {
+    if (!selectedSections.includes(section.id)) return;
+
+    getSectionPermissionKeys(section).forEach(key => {
+      selectedKeys.add(key);
+    });
+  });
+
+  // الاحتفاظ بأي صلاحيات أخرى لا تدخل ضمن الأقسام الستة.
+  const managedResources = new Set(
+    MODERATOR_PERMISSION_SECTIONS.flatMap(section =>
+      section.permissions.map(permission => permission[0])
+    )
+  );
+
+  const preservedPermissions = editingModeratorOriginalPermissions.filter(
+    permission => !managedResources.has(permission.resource)
+  );
+
+  const sectionPermissions = [];
+
+  MODERATOR_PERMISSION_SECTIONS.forEach(section => {
+    if (!selectedSections.includes(section.id)) return;
+
+    section.permissions.forEach(([resource, action]) => {
+      sectionPermissions.push({ resource, action });
+    });
+  });
+
+  return normalizeModeratorPermissions([
+    ...preservedPermissions,
+    ...sectionPermissions
+  ]);
+}
+
+function setModeratorPermissionSelections(permissions) {
+  const normalized = normalizeModeratorPermissions(permissions);
+  editingModeratorOriginalPermissions = normalized;
+
+  const granted = new Set(
+    normalized.map(moderatorPermissionKey)
+  );
+
+  MODERATOR_PERMISSION_SECTIONS.forEach(section => {
+    const checkbox = document.querySelector(
+      `#moderatorPermissions input[name="moderator_section_permissions"][value="${section.id}"]`
+    );
+
+    if (!checkbox) return;
+
+    const keys = getSectionPermissionKeys(section);
+    const grantedCount = keys.filter(key => granted.has(key)).length;
+
+    checkbox.checked = keys.length > 0 && grantedCount === keys.length;
+    checkbox.indeterminate = grantedCount > 0 && grantedCount < keys.length;
+  });
+}
 
 async function loadModerators() {
   setLoading("moderatorsTableBody");
@@ -639,14 +855,19 @@ async function loadModerators() {
 
     body.innerHTML = currentModerators.map(item => {
       const profile = item.profiles || {};
-      const permissions = item.permissions || [];
+      const permissions = normalizeModeratorPermissions(item.permissions);
+
+      const sectionCount = MODERATOR_PERMISSION_SECTIONS.filter(section => {
+        const granted = new Set(permissions.map(moderatorPermissionKey));
+        return getSectionPermissionKeys(section).every(key => granted.has(key));
+      }).length;
 
       return `
         <tr>
           <td>${escapeHTML(profile.full_name)}</td>
           <td>${escapeHTML(profile.email)}</td>
           <td>${item.is_active ? "نشط" : "معطل"}</td>
-          <td>${permissions.length}</td>
+          <td>${sectionCount} من 6 أقسام</td>
           <td>${actionButtons("moderator", item.id)}</td>
         </tr>
       `;
@@ -664,6 +885,17 @@ async function loadModerators() {
 
 $("addModeratorBtn")?.addEventListener("click", () => {
   resetForm("moderatorForm", "moderatorId");
+
+  editingModeratorOriginalPermissions = [];
+  renderModeratorPermissionSections();
+  setModeratorPermissionSelections([]);
+
+  const nameInput = $("moderatorName");
+  const emailInput = $("moderatorEmail");
+
+  if (nameInput) nameInput.readOnly = false;
+  if (emailInput) emailInput.readOnly = false;
+
   openModal("moderatorModal");
 });
 
@@ -675,15 +907,16 @@ function editModerator(id) {
   setValue("moderatorName", moderator.profiles?.full_name);
   setValue("moderatorEmail", moderator.profiles?.email);
 
-  document.querySelectorAll(
-    '#moderatorForm input[name="permissions"], #moderatorPermissions input'
-  ).forEach(input => {
-    const permissions = moderator.permissions || [];
-    input.checked = permissions.some(permission =>
-      permission.resource === input.value ||
-      `${permission.resource}:${permission.action}` === input.value
-    );
-  });
+  const nameInput = $("moderatorName");
+  const emailInput = $("moderatorEmail");
+
+  // الخدمة الحالية لا تحتوي على إجراء لتعديل بيانات المشرف.
+  // لذلك تبقى البيانات للعرض فقط أثناء تعديل الصلاحيات.
+  if (nameInput) nameInput.readOnly = true;
+  if (emailInput) emailInput.readOnly = true;
+
+  renderModeratorPermissionSections();
+  setModeratorPermissionSelections(moderator.permissions || []);
 
   openModal("moderatorModal");
 }
@@ -696,29 +929,19 @@ $("moderatorForm")?.addEventListener("submit", async event => {
     const name = $("moderatorName")?.value.trim();
     const email = $("moderatorEmail")?.value.trim();
 
-    const permissionInputs = document.querySelectorAll(
-      '#moderatorForm input[name="permissions"]:checked, #moderatorPermissions input:checked'
-    );
-
-    const permissions = [...permissionInputs].map(input => input.value);
-
-    if (!name || !email) {
+    if (!id && (!name || !email)) {
       throw new Error("أدخل اسم المشرف والبريد الإلكتروني.");
     }
 
-    if (id) {
-      await adminAction("update_moderator", {
-        moderator_id: id,
-        name,
-        email
-      });
+    const permissions = getSelectedModeratorPermissions();
 
+    if (id) {
       await adminAction("set_moderator_permissions", {
         moderator_id: id,
         permissions
       });
 
-      showMessage("تم تحديث بيانات المشرف وصلاحياته.");
+      showMessage("تم تحديث صلاحيات المشرف بنجاح.");
     } else {
       await adminAction("create_moderator", {
         name,
@@ -731,6 +954,8 @@ $("moderatorForm")?.addEventListener("submit", async event => {
 
     closeModal("moderatorModal");
     resetForm("moderatorForm", "moderatorId");
+    editingModeratorOriginalPermissions = [];
+
     await loadModerators();
   });
 });
@@ -1833,6 +2058,9 @@ document.querySelectorAll(".admin-modal, .modal").forEach(modal => {
 // ======================================
 
 async function initializeAdminDashboard() {
+  // تجهيز قائمة صلاحيات المشرفين قبل فتح نافذتهم.
+  renderModeratorPermissionSections();
+
   const allowed = await verifyAdmin();
   if (!allowed) return;
 
