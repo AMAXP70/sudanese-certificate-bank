@@ -240,11 +240,14 @@ async function loadQuestions(topicId) {
   hideLoading();
 
   if (error) {
-    console.error("Questions error:", error);
-    showError("تعذر تحميل الأسئلة.");
-    return;
-  }
+  console.error("Questions error:", error);
 
+  showError(
+    `خطأ تحميل الأسئلة: ${error.message}`
+  );
+
+  return;
+}
   if (!questions || questions.length === 0) {
     showEmpty(
       questionsList,
