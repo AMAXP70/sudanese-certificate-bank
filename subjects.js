@@ -369,13 +369,12 @@ async function renderQuestion(question, number) {
       });
 
     if (saveError) {
-      console.error("Save answer error:", saveError);
-
-      resultMessage.textContent = "تعذر حفظ الإجابة. حاول مرة أخرى.";
-      submitButton.disabled = false;
-      submitButton.textContent = "إعادة المحاولة";
-      return;
-    }
+  console.error("Save answer error:", saveError);
+  resultMessage.textContent = "تعذر حفظ الإجابة. حاول مرة أخرى.";
+  submitButton.disabled = false;
+  submitButton.textContent = "إعادة المحاولة";
+  return;
+}
 
     resultMessage.textContent = "تم حفظ إجابتك بنجاح.";
     submitButton.textContent = "تمت الإجابة";
