@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="auth-checking">
 <head>
@@ -5,42 +6,156 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171716">
   <title>الامتحانات السابقة | بنك الشهادة السودانية</title>
-  <style>html.auth-checking body{visibility:hidden!important}</style>
+
+  <style>
+    html.auth-checking body {
+      visibility: hidden !important;
+    }
+  </style>
+
   <link rel="stylesheet" href="previous-exams.css">
 </head>
+
 <body>
   <header class="topbar">
-    <a class="brand" href="student-dashboard.html" aria-label="العودة إلى لوحة الطالب">
+    <a class="brand" href="student-dashboard.html">
       <span class="brand-mark">ب</span>
       <span class="brand-copy">
         <strong>بنك الشهادة السودانية</strong>
         <small>SUDANESE CERTIFICATE BANK</small>
       </span>
     </a>
-    <a class="back-link" href="student-dashboard.html">العودة للوحة الطالب</a>
+
+    <a class="back-link" href="student-dashboard.html">
+      العودة للوحة الطالب
+    </a>
   </header>
 
   <main class="page">
+
     <section class="hero">
-      <span class="eyebrow">بنك الشهادة السودانية</span>
+      <span class="eyebrow">مكتبة الامتحانات</span>
       <h1>الامتحانات السابقة</h1>
-      <p>تدرّب على امتحانات السنوات الماضية واستعد بثقة.</p>
+      <p>
+        تصفّح امتحانات الشهادة السودانية حسب المادة أو السنة،
+        واقرأ أوراق الامتحانات وحمّلها بسهولة.
+      </p>
+
+      <div class="hero-features">
+        <span>✦ جميع المواد</span>
+        <span>✦ سنوات متعددة</span>
+        <span>✦ قراءة وتحميل PDF</span>
+      </div>
     </section>
 
-    <section class="toolbar" aria-label="البحث والتصفية">
-      <label class="search-wrap">
-        <span aria-hidden="true">⌕</span>
-        <input id="searchInput" type="search" placeholder="ابحث باسم الامتحان أو السنة..." autocomplete="off">
-      </label>
-      <select id="subjectFilter" aria-label="تصفية حسب المادة">
-        <option value="">كل المواد</option>
-      </select>
+    <section class="browse-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">طريقة التصفح</span>
+          <h2>كيف تريد استعراض الامتحانات؟</h2>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button
+          class="mode-tab active"
+          id="subjectModeBtn"
+          type="button"
+          data-mode="subject"
+          role="tab"
+          aria-selected="true">
+          <span class="tab-icon">▤</span>
+          <span>
+            <strong>حسب المادة</strong>
+            <small>جميع السنوات</small>
+          </span>
+        </button>
+
+        <button
+          class="mode-tab"
+          id="yearModeBtn"
+          type="button"
+          data-mode="year"
+          role="tab"
+          aria-selected="false">
+          <span class="tab-icon">▦</span>
+          <span>
+            <strong>حسب السنة</strong>
+            <small>اختر السنة ثم المادة</small>
+          </span>
+        </button>
+      </div>
+
+      <div id="statusMessage" class="status-message" role="status">
+        جارٍ تحميل الامتحانات السابقة...
+      </div>
+
+      <!-- التصفح حسب المادة -->
+      <section id="subjectModePanel" class="browse-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>اختر المادة</h2>
+            <p>ستظهر جميع امتحانات المادة من مختلف السنوات.</p>
+          </div>
+          <span class="heading-icon">📚</span>
+        </div>
+
+        <div id="subjectsGrid" class="subjects-grid"></div>
+      </section>
+
+      <!-- التصفح حسب السنة -->
+      <section id="yearModePanel" class="browse-panel" hidden>
+
+        <div class="panel-heading">
+          <div>
+            <h2>اختر السنة</h2>
+            <p>بعد اختيار السنة، ستظهر المواد المتاحة فيها.</p>
+          </div>
+          <span class="heading-icon">📅</span>
+        </div>
+
+        <div id="yearsGrid" class="years-grid"></div>
+      </section>
+
+      <!-- نتائج المادة أو السنة -->
+      <section id="resultsPanel" class="results-panel" hidden>
+
+        <div class="results-heading">
+          <div>
+            <div class="breadcrumb" id="breadcrumb"></div>
+            <h2 id="resultsTitle">الامتحانات</h2>
+            <p id="resultsDescription"></p>
+          </div>
+
+          <button id="backBrowseBtn" class="back-browse-btn" type="button">
+            ← رجوع
+          </button>
+        </div>
+
+        <div class="results-toolbar">
+          <label class="search-wrap">
+            <span>⌕</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="ابحث في الامتحانات..."
+              autocomplete="off">
+          </label>
+
+          <div class="results-count" id="resultsCount"></div>
+        </div>
+
+        <div id="examsGrid" class="exams-grid"></div>
+      </section>
+
     </section>
 
-    <div id="statusMessage" class="status-message" role="status">جارٍ تحميل الامتحانات السابقة...</div>
-    <section id="examsGrid" class="exams-grid" aria-live="polite"></section>
+    <footer class="page-footer">
+      بنك الشهادة السودانية © <span id="currentYear"></span>
+    </footer>
 
-    <footer class="page-footer">بنك الشهادة السودانية © <span id="currentYear"></span></footer>
   </main>
 
   <script type="module" src="previous-exams.js"></script>
