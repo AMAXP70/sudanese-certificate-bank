@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17191b">
+  <meta name="theme-color" content="#101b2d">
   <meta name="description" content="بنك الشهادة السودانية — امتحاناتك السابقة طريقك للتفوق.">
   <title>بنك الشهادة السودانية</title>
 
@@ -39,6 +39,7 @@
       </a>
 
       <button class="menu-toggle" id="menuToggle"
+        type="button"
         aria-label="فتح القائمة"
         aria-expanded="false"
         aria-controls="sideMenu">
@@ -54,7 +55,7 @@
         <a href="#how">كيف تبدأ؟</a>
       </nav>
 
-      <a class="nav-cta" href="login.html">
+      <a class="nav-cta" id="mainAccountLink" href="login.html">
         تسجيل الدخول <span>←</span>
       </a>
 
@@ -63,7 +64,7 @@
 
 
   <!-- SIDE MENU -->
-  <div class="menu-overlay" id="menuOverlay"></div>
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
 
   <aside class="side-menu" id="sideMenu"
     aria-hidden="true"
@@ -72,6 +73,7 @@
     <div class="side-menu-head">
 
       <button class="menu-close" id="menuClose"
+        type="button"
         aria-label="إغلاق القائمة">×</button>
 
       <div class="side-brand">
@@ -137,17 +139,19 @@
 
       <div class="menu-section-title">حسابك الشخصي</div>
 
-      <a class="side-link" href="student-dashboard.html">
+      <a class="side-link" id="studentDashboardLink"
+        href="student-dashboard.html">
         <span class="side-icon">♙</span>
         <span>حساب الطالب</span>
       </a>
 
-      <a class="side-link" href="login.html">
+      <a class="side-link" id="sideLoginLink" href="login.html">
         <span class="side-icon">⇥</span>
         <span>تسجيل الدخول</span>
       </a>
 
-      <a class="side-link side-link-gold" href="signup.html">
+      <a class="side-link side-link-gold" id="sideSignupLink"
+        href="signup.html">
         <span class="side-icon">＋</span>
         <span>إنشاء حساب جديد</span>
       </a>
@@ -388,7 +392,8 @@
 
         <div class="feature-grid">
 
-          <a class="feature-card featured" href="signup.html">
+          <a class="feature-card featured" id="signupCard"
+            href="signup.html">
             <div class="feature-icon">＋</div>
             <h3>إنشاء حساب طالب</h3>
             <p>
@@ -398,7 +403,7 @@
           </a>
 
 
-          <a class="feature-card" href="login.html">
+          <a class="feature-card" id="loginCard" href="login.html">
             <div class="feature-icon">⇥</div>
             <h3>تسجيل الدخول</h3>
             <p>
@@ -541,7 +546,7 @@
   </footer>
 
 
-  <script src="index.js"></script>
+  <script type="module" src="index.js"></script>
 
 </body>
 </html>
