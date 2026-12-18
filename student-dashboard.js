@@ -80,10 +80,8 @@ async function checkStudent() {
       "الطالب"
     );
 
-    // إظهار اللوحة بعد التحقق
     showDashboard();
 
-    // تحميل الإحصائيات والاشتراك
     await Promise.all([
       loadStudentStats(profile.id),
       loadSubscription(profile.id)
@@ -121,11 +119,12 @@ async function loadStudentStats(studentId) {
         .select("id", { count: "exact", head: true })
         .eq("is_active", true),
 
-      // عدد إجابات الطالب
+      // عدد الإجابات الصحيحة فقط
       supabase
         .from("student_answers")
         .select("id", { count: "exact", head: true })
-        .eq("student_id", studentId),
+        .eq("student_id", studentId)
+        .eq("is_correct", true),
 
       // عدد الامتحانات التي سلّمها الطالب
       supabase
@@ -143,7 +142,7 @@ async function loadStudentStats(studentId) {
       setStat(subjectsCount, subjectsResult.count ?? 0);
     }
 
-    // عرض عدد الإجابات
+    // عرض عدد الإجابات الصحيحة
     if (answersResult.error) {
       console.error("Answers error:", answersResult.error);
     } else {
@@ -157,18 +156,19 @@ async function loadStudentStats(studentId) {
       setStat(examsCount, examsResult.count ?? 0);
     }
 
-    // حساب نسبة التقدم
+    // حساب نسبة التقدم بناءً على الإجابات الصحيحة
     if (questionsResult.error) {
       console.error("Questions error:", questionsResult.error);
     } else if (!questionsResult.count) {
       setStat(progressPercent, "0%");
     } else if (!answersResult.error) {
+
       const totalQuestions = questionsResult.count;
-      const answeredQuestions = answersResult.count ?? 0;
+      const correctAnswers = answersResult.count ?? 0;
 
       const percentage = Math.min(
         100,
-        Math.round((answeredQuestions / totalQuestions) * 100)
+        Math.round((correctAnswers / totalQuestions) * 100)
       );
 
       setStat(progressPercent, `${percentage}%`);
