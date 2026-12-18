@@ -1,5 +1,4 @@
 
-
 import { supabase } from "./supabase.js";
 
 // =====================================
@@ -199,7 +198,6 @@ async function openSubject(subject) {
     showEmpty(topicsList, "لا توجد موضوعات مسجلة لهذه المادة.");
   }
 
-  // الأسئلة المرتبطة بالمادة مباشرة والتي ليس لها موضوع
   await loadQuestions(null);
 }
 
@@ -240,14 +238,11 @@ async function loadQuestions(topicId) {
   hideLoading();
 
   if (error) {
-  console.error("Questions error:", error);
+    console.error("Questions error:", error);
+    showError(`خطأ تحميل الأسئلة: ${error.message}`);
+    return;
+  }
 
-  showError(
-    `خطأ تحميل الأسئلة: ${error.message}`
-  );
-
-  return;
-}
   if (!questions || questions.length === 0) {
     showEmpty(
       questionsList,
@@ -269,6 +264,62 @@ async function loadQuestions(topicId) {
   for (let i = 0; i < questions.length; i++) {
     await renderQuestion(questions[i], i + 1);
   }
+}
+
+// =====================================
+// عرض نتيجة التصحيح
+// =====================================
+
+function showAnswerResult(
+  resultMessage,
+  explanation,
+  result,
+  question
+) {
+  resultMessage.replaceChildren();
+  explanation.replaceChildren();
+
+  if (result.is_correct === true) {
+    resultMessage.textContent = "✓ إجابة صحيحة! أحسنت.";
+
+    resultMessage.style.color = "#15803d";
+    resultMessage.style.backgroundColor = "#dcfce7";
+    resultMessage.style.border = "1px solid #86efac";
+  } else {
+    resultMessage.textContent = "✗ إجابة خاطئة. حاول التركيز في المرة القادمة.";
+
+    resultMessage.style.color = "#b91c1c";
+    resultMessage.style.backgroundColor = "#fee2e2";
+    resultMessage.style.border = "1px solid #fca5a5";
+
+    const correctAnswer = createElement(
+      "p",
+      "",
+      `الإجابة الصحيحة: ${result.correct_answer || "غير متوفرة"}`
+    );
+
+    correctAnswer.style.color = "#15803d";
+    correctAnswer.style.fontWeight = "bold";
+
+    explanation.appendChild(correctAnswer);
+  }
+
+  resultMessage.style.padding = "12px";
+  resultMessage.style.borderRadius = "8px";
+  resultMessage.style.marginTop = "12px";
+
+  if (result.explanation || question.explanation) {
+    const explanationText = createElement(
+      "p",
+      "",
+      `الشرح: ${result.explanation || question.explanation}`
+    );
+
+    explanationText.style.marginTop = "10px";
+    explanation.appendChild(explanationText);
+  }
+
+  explanation.hidden = false;
 }
 
 // =====================================
@@ -322,7 +373,13 @@ async function renderQuestion(question, number) {
   }
 
   const optionsContainer = createElement("div", "options-container");
-  const submitButton = createElement("button", "back-btn", "تأكيد الإجابة");
+
+  const submitButton = createElement(
+    "button",
+    "back-btn",
+    "تأكيد الإجابة"
+  );
+
   const resultMessage = createElement("p", "message", "");
   const explanation = createElement("div", "explanation", "");
 
@@ -331,6 +388,7 @@ async function renderQuestion(question, number) {
   explanation.hidden = true;
 
   let selectedOption = null;
+  let answerSubmitted = false;
 
   options.forEach(option => {
     const label = createElement("label", "option");
@@ -341,6 +399,8 @@ async function renderQuestion(question, number) {
     radio.value = option.id;
 
     radio.addEventListener("change", () => {
+      if (answerSubmitted) return;
+
       selectedOption = option;
       submitButton.disabled = false;
     });
@@ -353,42 +413,74 @@ async function renderQuestion(question, number) {
     optionsContainer.appendChild(label);
   });
 
+  // =====================================
+  // إرسال الإجابة والتصحيح عبر Supabase
+  // =====================================
+
   submitButton.addEventListener("click", async () => {
-    if (!selectedOption || !currentStudent) return;
+    if (!selectedOption || !currentStudent || answerSubmitted) {
+      return;
+    }
 
     submitButton.disabled = true;
-    submitButton.textContent = "جارٍ حفظ الإجابة...";
+    submitButton.textContent = "جارٍ تصحيح الإجابة...";
 
-    const { error: saveError } = await supabase
-      .from("student_answers")
-      .insert({
-        student_id: currentStudent.id,
-        question_id: question.id,
-        selected_option_id: selectedOption.id,
-        is_correct: null
+    resultMessage.textContent = "";
+    explanation.hidden = true;
+
+    try {
+      const { data: result, error: submitError } = await supabase.rpc(
+        "submit_student_answer",
+        {
+          p_question_id: question.id,
+          p_selected_option_id: selectedOption.id
+        }
+      );
+
+      if (submitError) {
+        console.error("Answer submission error:", submitError);
+
+        resultMessage.textContent =
+          `تعذر تصحيح الإجابة: ${submitError.message}`;
+
+        resultMessage.style.color = "#b91c1c";
+
+        submitButton.disabled = false;
+        submitButton.textContent = "إعادة المحاولة";
+
+        return;
+      }
+
+      if (!result || typeof result.is_correct !== "boolean") {
+        throw new Error("لم تصل نتيجة التصحيح بصورة صحيحة.");
+      }
+
+      answerSubmitted = true;
+
+      showAnswerResult(
+        resultMessage,
+        explanation,
+        result,
+        question
+      );
+
+      submitButton.textContent = "تم التصحيح";
+      submitButton.disabled = true;
+
+      optionsContainer.querySelectorAll("input").forEach(input => {
+        input.disabled = true;
       });
 
-    if (saveError) {
-  console.error("Save answer error:", saveError);
+    } catch (error) {
+      console.error("Unexpected answer error:", error);
 
-  resultMessage.textContent =
-    `خطأ الحفظ: ${saveError.message}`;
+      resultMessage.textContent =
+        `حدث خطأ: ${error.message}`;
 
-  submitButton.disabled = false;
-  submitButton.textContent = "إعادة المحاولة";
-  return;
-}
-    resultMessage.textContent = "تم حفظ إجابتك بنجاح.";
-    submitButton.textContent = "تمت الإجابة";
-    submitButton.disabled = true;
+      resultMessage.style.color = "#b91c1c";
 
-    optionsContainer.querySelectorAll("input").forEach(input => {
-      input.disabled = true;
-    });
-
-    if (question.explanation) {
-      explanation.textContent = `الشرح: ${question.explanation}`;
-      explanation.hidden = false;
+      submitButton.disabled = false;
+      submitButton.textContent = "إعادة المحاولة";
     }
   });
 
