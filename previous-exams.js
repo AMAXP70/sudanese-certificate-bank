@@ -757,7 +757,6 @@ async function openPDF(examId, kind, action) {
       const fileName =
         `${kind === "answer" ? "answer" : "exam"}-${examId}.pdf`;
 
-      // طلب تنزيل الملف من رابط Supabase الموقّع
       fileUrl.searchParams.set("download", fileName);
 
       const link = document.createElement("a");
@@ -819,12 +818,19 @@ $("backBrowseBtn").addEventListener("click", goBackBrowse);
 
 searchInput.addEventListener("input", renderExamCards);
 
-// تشغيل الصفحة
+// تشغيل الصفحة - التعديل الخاص بسرعة ظهور المحتوى
 async function init() {
+  const root = document.documentElement;
+
   try {
+    // التحقق من حساب الطالب أولاً
     const authenticated = await verifyStudent();
     if (!authenticated) return;
 
+    // إظهار الصفحة فور التحقق من الحساب
+    root.classList.remove("auth-checking");
+
+    // تحميل المواد والامتحانات
     await loadSubjects();
     await loadExams();
 
@@ -837,7 +843,8 @@ async function init() {
     );
 
   } finally {
-    document.documentElement.classList.remove("auth-checking");
+    // ضمان ظهور الصفحة حتى عند حدوث خطأ
+    root.classList.remove("auth-checking");
   }
 }
 
