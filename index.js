@@ -1,9 +1,10 @@
+import { supabase } from "./supabase.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
-  // ===============================
-  // SIDE MENU ELEMENTS
-  // ===============================
+  // =====================================
+  // ELEMENTS
+  // =====================================
 
   const menuToggle = document.getElementById("menuToggle");
   const menuClose = document.getElementById("menuClose");
@@ -12,40 +13,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const sideLinks = document.querySelectorAll(".side-link");
 
-  // ===============================
-  // HIDE ADMIN AND SUPERVISOR LINKS
-  // ===============================
-
-  document.querySelectorAll(".side-link").forEach((link) => {
-    const href = (link.getAttribute("href") || "").trim();
-
-    if (
-      href === "admin-dashboard.html" ||
-      href === "supervisor-dashboard.html"
-    ) {
-      link.hidden = true;
-      link.style.display = "none";
-    }
-  });
-
-  // ===============================
-  // FOOTER YEAR
-  // ===============================
-
-  const year = new Date().getFullYear();
-
   const yearElement = document.getElementById("year");
   const menuYear = document.getElementById("menuYear");
 
-  if (yearElement) yearElement.textContent = year;
-  if (menuYear) menuYear.textContent = year;
+  // =====================================
+  // FOOTER YEAR
+  // =====================================
 
-  // ===============================
-  // OPEN MENU
-  // ===============================
+  const currentYear = new Date().getFullYear();
+
+  if (yearElement) {
+    yearElement.textContent = currentYear;
+  }
+
+  if (menuYear) {
+    menuYear.textContent = currentYear;
+  }
+
+  // =====================================
+  // SIDE MENU
+  // =====================================
 
   function openMenu() {
-
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.add("open");
@@ -61,12 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ===============================
-  // CLOSE MENU
-  // ===============================
-
   function closeMenu() {
-
     if (!sideMenu || !menuOverlay) return;
 
     sideMenu.classList.remove("open");
@@ -82,13 +66,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ===============================
-  // MENU EVENTS
-  // ===============================
-
   if (menuToggle) {
     menuToggle.addEventListener("click", () => {
-
       const isOpen = sideMenu?.classList.contains("open");
 
       if (isOpen) {
@@ -96,7 +75,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         openMenu();
       }
-
     });
   }
 
@@ -108,68 +86,248 @@ document.addEventListener("DOMContentLoaded", () => {
     menuOverlay.addEventListener("click", closeMenu);
   }
 
-  // ===============================
-  // SIDE LINKS
-  // ===============================
-
-  sideLinks.forEach((link) => {
-
-    link.addEventListener("click", () => {
-
-      closeMenu();
-
-      sideLinks.forEach((item) => {
-        item.classList.remove("active");
-      });
-
-      link.classList.add("active");
-
-    });
-
-  });
-
-  // ===============================
-  // KEYBOARD SUPPORT
-  // ===============================
-
   document.addEventListener("keydown", (event) => {
-
     if (event.key === "Escape") {
       closeMenu();
     }
-
   });
 
-  // ===============================
-  // RESIZE SUPPORT
-  // ===============================
-
   window.addEventListener("resize", () => {
-
     if (window.innerWidth > 650) {
       closeMenu();
     }
-
   });
 
-  // ===============================
-  // ACTIVE LINK ON PAGE LOAD
-  // ===============================
+  // =====================================
+  // ACTIVE LINK
+  // =====================================
 
   const currentPage =
     window.location.pathname.split("/").pop() || "index.html";
 
   sideLinks.forEach((link) => {
-
     const linkPage = link.getAttribute("href")?.split("#")[0];
 
-    if (linkPage && linkPage === currentPage) {
-
-      sideLinks.forEach((item) => {
-        item.classList.remove("active");
-      });
-
+    if (linkPage === currentPage) {
       link.classList.add("active");
+    }
+  });
+
+  sideLinks.forEach((link) => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  // =====================================
+  // HIDE ADMIN LINKS FROM MAIN MENU
+  // =====================================
+
+  document.querySelectorAll(".side-link").forEach((link) => {
+    const href = (link.getAttribute("href") || "").trim();
+
+    if (
+      href === "admin-dashboard.html" ||
+      href === "supervisor-dashboard.html"
+    ) {
+      link.hidden = true;
+      link.style.display = "none";
+    }
+  });
+
+  // =====================================
+  // AUTHENTICATION UI
+  // =====================================
+
+  const loginLinks = document.querySelectorAll(
+    'a[href="login.html"]'
+  );
+
+  const signupLinks = document.querySelectorAll(
+    'a[href="signup.html"]'
+  );
+
+  const studentDashboardLinks = document.querySelectorAll(
+    'a[href="student-dashboard.html"]'
+  );
+
+  function updateLoginLink(text, href) {
+    loginLinks.forEach((link) => {
+      link.textContent = text;
+      link.setAttribute("href", href);
+    });
+  }
+
+  function hideStudentDashboardLinks() {
+    studentDashboardLinks.forEach((link) => {
+      link.hidden = true;
+      link.style.display = "none";
+    });
+  }
+
+  function showStudentDashboardLinks() {
+    studentDashboardLinks.forEach((link) => {
+      link.hidden = false;
+      link.style.display = "";
+    });
+  }
+
+  function hideSignupLinks() {
+    signupLinks.forEach((link) => {
+      link.hidden = true;
+      link.style.display = "none";
+    });
+  }
+
+  function showSignupLinks() {
+    signupLinks.forEach((link) => {
+      link.hidden = false;
+      link.style.display = "";
+    });
+  }
+
+  // =====================================
+  // CHECK CURRENT SESSION
+  // =====================================
+
+  async function updateAuthenticationUI(session) {
+
+    if (!session || !session.user) {
+
+      updateLoginLink("تسجيل الدخول", "login.html");
+
+      showSignupLinks();
+      hideStudentDashboardLinks();
+
+      return;
+    }
+
+    const user = session.user;
+
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("id, full_name, role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Profile loading error:", error);
+
+      updateLoginLink("حسابي", "login.html");
+
+      hideSignupLinks();
+      hideStudentDashboardLinks();
+
+      return;
+    }
+
+    if (!profile) {
+
+      updateLoginLink("حسابي", "login.html");
+
+      hideSignupLinks();
+      hideStudentDashboardLinks();
+
+      return;
+    }
+
+    const role = String(profile.role || "").toLowerCase();
+
+    hideSignupLinks();
+
+    if (role === "student") {
+
+      updateLoginLink("حسابي", "student-dashboard.html");
+
+      showStudentDashboardLinks();
+
+      return;
+    }
+
+    if (role === "admin") {
+
+      updateLoginLink("لوحة الإدارة", "admin-dashboard.html");
+
+      hideStudentDashboardLinks();
+
+      return;
+    }
+
+    if (role === "moderator" || role === "supervisor") {
+
+      const { data: moderator, error: moderatorError } =
+        await supabase
+          .from("moderator_accounts")
+          .select("id, is_active")
+          .eq("id", user.id)
+          .maybeSingle();
+
+      if (
+        moderatorError ||
+        !moderator ||
+        moderator.is_active !== true
+      ) {
+        console.error(
+          "Moderator verification failed:",
+          moderatorError
+        );
+
+        updateLoginLink("حسابي", "login.html");
+        hideStudentDashboardLinks();
+
+        return;
+      }
+
+      updateLoginLink("لوحة المشرف", "supervisor-dashboard.html");
+
+      hideStudentDashboardLinks();
+
+      return;
+    }
+
+    updateLoginLink("حسابي", "login.html");
+
+    hideStudentDashboardLinks();
+  }
+
+  // =====================================
+  // INITIAL SESSION
+  // =====================================
+
+  try {
+
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) {
+      throw error;
+    }
+
+    await updateAuthenticationUI(data.session);
+
+  } catch (error) {
+
+    console.error("Session check error:", error);
+
+    updateLoginLink("تسجيل الدخول", "login.html");
+
+    hideStudentDashboardLinks();
+
+  }
+
+  // =====================================
+  // AUTH STATE CHANGES
+  // =====================================
+
+  supabase.auth.onAuthStateChange((event, session) => {
+
+    if (
+      event === "SIGNED_IN" ||
+      event === "SIGNED_OUT" ||
+      event === "TOKEN_REFRESHED" ||
+      event === "USER_UPDATED"
+    ) {
+
+      setTimeout(() => {
+        updateAuthenticationUI(session);
+      }, 0);
 
     }
 
