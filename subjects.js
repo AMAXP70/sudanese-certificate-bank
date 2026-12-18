@@ -279,14 +279,24 @@ function showAnswerResult(
   resultMessage.replaceChildren();
   explanation.replaceChildren();
 
-  if (result.is_correct === true) {
+  if (result.already_solved === true) {
+    resultMessage.textContent =
+      "✓ سبق أن أجبت عن هذا السؤال إجابة صحيحة. لن يُحتسب مرة أخرى.";
+
+    resultMessage.style.color = "#15803d";
+    resultMessage.style.backgroundColor = "#dcfce7";
+    resultMessage.style.border = "1px solid #86efac";
+
+  } else if (result.is_correct === true) {
     resultMessage.textContent = "✓ إجابة صحيحة! أحسنت.";
 
     resultMessage.style.color = "#15803d";
     resultMessage.style.backgroundColor = "#dcfce7";
     resultMessage.style.border = "1px solid #86efac";
+
   } else {
-    resultMessage.textContent = "✗ إجابة خاطئة. حاول التركيز في المرة القادمة.";
+    resultMessage.textContent =
+      "✗ إجابة خاطئة. يمكنك المحاولة مرة أخرى.";
 
     resultMessage.style.color = "#b91c1c";
     resultMessage.style.backgroundColor = "#fee2e2";
@@ -389,6 +399,9 @@ async function renderQuestion(question, number) {
 
   let selectedOption = null;
   let answerSubmitted = false;
+  let submitting = false;
+
+  const radios = [];
 
   options.forEach(option => {
     const label = createElement("label", "option");
@@ -399,11 +412,13 @@ async function renderQuestion(question, number) {
     radio.value = option.id;
 
     radio.addEventListener("change", () => {
-      if (answerSubmitted) return;
+      if (answerSubmitted || submitting) return;
 
       selectedOption = option;
       submitButton.disabled = false;
     });
+
+    radios.push(radio);
 
     label.append(
       radio,
@@ -418,10 +433,16 @@ async function renderQuestion(question, number) {
   // =====================================
 
   submitButton.addEventListener("click", async () => {
-    if (!selectedOption || !currentStudent || answerSubmitted) {
+    if (
+      !selectedOption ||
+      !currentStudent ||
+      answerSubmitted ||
+      submitting
+    ) {
       return;
     }
 
+    submitting = true;
     submitButton.disabled = true;
     submitButton.textContent = "جارٍ تصحيح الإجابة...";
 
@@ -438,24 +459,12 @@ async function renderQuestion(question, number) {
       );
 
       if (submitError) {
-        console.error("Answer submission error:", submitError);
-
-        resultMessage.textContent =
-          `تعذر تصحيح الإجابة: ${submitError.message}`;
-
-        resultMessage.style.color = "#b91c1c";
-
-        submitButton.disabled = false;
-        submitButton.textContent = "إعادة المحاولة";
-
-        return;
+        throw submitError;
       }
 
       if (!result || typeof result.is_correct !== "boolean") {
         throw new Error("لم تصل نتيجة التصحيح بصورة صحيحة.");
       }
-
-      answerSubmitted = true;
 
       showAnswerResult(
         resultMessage,
@@ -464,23 +473,49 @@ async function renderQuestion(question, number) {
         question
       );
 
-      submitButton.textContent = "تم التصحيح";
-      submitButton.disabled = true;
+      if (
+        result.is_correct === true ||
+        result.already_solved === true
+      ) {
+        answerSubmitted = true;
 
-      optionsContainer.querySelectorAll("input").forEach(input => {
-        input.disabled = true;
-      });
+        submitButton.textContent = "تم حل السؤال";
+        submitButton.disabled = true;
+
+        radios.forEach(radio => {
+          radio.disabled = true;
+        });
+
+      } else {
+        // الإجابة خاطئة: يمكن إعادة المحاولة.
+        // الدالة تحدث السجل السابق ولا تنشئ سجلاً جديداً.
+        submitButton.textContent = "حاول مرة أخرى";
+        submitButton.disabled = true;
+
+        radios.forEach(radio => {
+          radio.disabled = false;
+        });
+
+        selectedOption = null;
+
+        radios.forEach(radio => {
+          radio.checked = false;
+        });
+      }
 
     } catch (error) {
-      console.error("Unexpected answer error:", error);
+      console.error("Answer submission error:", error);
 
       resultMessage.textContent =
-        `حدث خطأ: ${error.message}`;
+        `تعذر تصحيح الإجابة: ${error.message}`;
 
       resultMessage.style.color = "#b91c1c";
 
-      submitButton.disabled = false;
+      submitButton.disabled = !selectedOption;
       submitButton.textContent = "إعادة المحاولة";
+
+    } finally {
+      submitting = false;
     }
   });
 
