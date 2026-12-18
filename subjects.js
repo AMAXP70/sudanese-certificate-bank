@@ -274,20 +274,19 @@ function showAnswerResult(
   resultMessage,
   explanation,
   result,
-  question
+  question,
+  selectedOption
 ) {
   resultMessage.replaceChildren();
   explanation.replaceChildren();
 
-  if (result.already_solved === true) {
-    resultMessage.textContent =
-      "✓ سبق أن أجبت عن هذا السؤال إجابة صحيحة. لن يُحتسب مرة أخرى.";
+  // عند حل السؤال سابقاً، نقارن اختيار الطالب الحالي
+  // بمعرف الخيار الصحيح الذي ترسله دالة SQL.
+  const isCorrect = result.already_solved === true
+    ? selectedOption.id === result.correct_option_id
+    : result.is_correct === true;
 
-    resultMessage.style.color = "#15803d";
-    resultMessage.style.backgroundColor = "#dcfce7";
-    resultMessage.style.border = "1px solid #86efac";
-
-  } else if (result.is_correct === true) {
+  if (isCorrect) {
     resultMessage.textContent = "✓ إجابة صحيحة! أحسنت.";
 
     resultMessage.style.color = "#15803d";
@@ -296,27 +295,27 @@ function showAnswerResult(
 
   } else {
     resultMessage.textContent =
-      "✗ إجابة خاطئة. يمكنك المحاولة مرة أخرى.";
+      "✗ إجابة خاطئة. راجع الإجابة الصحيحة والشرح.";
 
     resultMessage.style.color = "#b91c1c";
     resultMessage.style.backgroundColor = "#fee2e2";
     resultMessage.style.border = "1px solid #fca5a5";
-
-    const correctAnswer = createElement(
-      "p",
-      "",
-      `الإجابة الصحيحة: ${result.correct_answer || "غير متوفرة"}`
-    );
-
-    correctAnswer.style.color = "#15803d";
-    correctAnswer.style.fontWeight = "bold";
-
-    explanation.appendChild(correctAnswer);
   }
 
   resultMessage.style.padding = "12px";
   resultMessage.style.borderRadius = "8px";
   resultMessage.style.marginTop = "12px";
+
+  const correctAnswer = createElement(
+    "p",
+    "",
+    `الإجابة الصحيحة: ${result.correct_answer || "غير متوفرة"}`
+  );
+
+  correctAnswer.style.color = "#15803d";
+  correctAnswer.style.fontWeight = "bold";
+
+  explanation.appendChild(correctAnswer);
 
   if (result.explanation || question.explanation) {
     const explanationText = createElement(
@@ -449,12 +448,15 @@ async function renderQuestion(question, number) {
     resultMessage.textContent = "";
     explanation.hidden = true;
 
+    // نحفظ الاختيار الحالي قبل انتظار رد الخادم.
+    const submittedOption = selectedOption;
+
     try {
       const { data: result, error: submitError } = await supabase.rpc(
         "submit_student_answer",
         {
           p_question_id: question.id,
-          p_selected_option_id: selectedOption.id
+          p_selected_option_id: submittedOption.id
         }
       );
 
@@ -462,7 +464,11 @@ async function renderQuestion(question, number) {
         throw submitError;
       }
 
-      if (!result || typeof result.is_correct !== "boolean") {
+      if (
+        !result ||
+        typeof result.is_correct !== "boolean" ||
+        !result.correct_option_id
+      ) {
         throw new Error("لم تصل نتيجة التصحيح بصورة صحيحة.");
       }
 
@@ -470,13 +476,14 @@ async function renderQuestion(question, number) {
         resultMessage,
         explanation,
         result,
-        question
+        question,
+        submittedOption
       );
 
-      if (
-        result.is_correct === true ||
-        result.already_solved === true
-      ) {
+      const currentAnswerIsCorrect =
+        submittedOption.id === result.correct_option_id;
+
+      if (currentAnswerIsCorrect) {
         answerSubmitted = true;
 
         submitButton.textContent = "تم حل السؤال";
@@ -487,20 +494,17 @@ async function renderQuestion(question, number) {
         });
 
       } else {
-        // الإجابة خاطئة: يمكن إعادة المحاولة.
-        // الدالة تحدث السجل السابق ولا تنشئ سجلاً جديداً.
+        // لا نغيّر الإجابة الصحيحة المحفوظة سابقاً.
+        // ولا نضيف سجلاً جديداً عند المحاولة مرة أخرى.
         submitButton.textContent = "حاول مرة أخرى";
         submitButton.disabled = true;
 
         radios.forEach(radio => {
           radio.disabled = false;
+          radio.checked = false;
         });
 
         selectedOption = null;
-
-        radios.forEach(radio => {
-          radio.checked = false;
-        });
       }
 
     } catch (error) {
