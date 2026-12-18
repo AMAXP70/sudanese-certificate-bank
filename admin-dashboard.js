@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 
 const ADMIN_SERVICE = "admin-service";
+const MODERATOR_SERVICE = "moderator-list";
 const $ = id => document.getElementById(id);
 
 let currentSubscriptions = [];
@@ -229,7 +230,35 @@ async function adminAction(action, payload = {}) {
 
   return data.data;
 }
+async function moderatorList() {
+  const { data, error } = await supabase.functions.invoke(
+    MODERATOR_SERVICE,
+    { body: {} }
+  );
 
+  if (error) {
+    console.error("Moderator list error:", error);
+
+    let message = error.message;
+
+    try {
+      if (error.context?.json) {
+        const details = await error.context.json();
+        message = details.error || details.message || message;
+      }
+    } catch (_) {}
+
+    throw new Error(message || "تعذر تحميل قائمة المشرفين.");
+  }
+
+  if (!data?.success) {
+    throw new Error(data?.error || "تعذر تحميل قائمة المشرفين.");
+  }
+
+  return Array.isArray(data.moderators)
+    ? data.moderators
+    : [];
+}
 // ======================================
 // الاشتراكات
 // ======================================
@@ -842,8 +871,7 @@ async function loadModerators() {
   setLoading("moderatorsTableBody");
 
   try {
-    const result = await adminAction("list_moderators");
-    currentModerators = Array.isArray(result) ? result : [];
+    currentModerators = await moderatorList();
 
     const body = $("moderatorsTableBody");
     if (!body) return;
@@ -882,22 +910,6 @@ async function loadModerators() {
     setError("moderatorsTableBody", error.message);
   }
 }
-
-$("addModeratorBtn")?.addEventListener("click", () => {
-  resetForm("moderatorForm", "moderatorId");
-
-  editingModeratorOriginalPermissions = [];
-  renderModeratorPermissionSections();
-  setModeratorPermissionSelections([]);
-
-  const nameInput = $("moderatorName");
-  const emailInput = $("moderatorEmail");
-
-  if (nameInput) nameInput.readOnly = false;
-  if (emailInput) emailInput.readOnly = false;
-
-  openModal("moderatorModal");
-});
 
 function editModerator(id) {
   const moderator = currentModerators.find(item => item.id === id);
