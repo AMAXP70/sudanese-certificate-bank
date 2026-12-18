@@ -1,1 +1,45 @@
 
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المواد الدراسية | بنك الشهادة السودانية</title>
+  <link rel="stylesheet" href="subjects.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="student-dashboard.html" class="back-btn">العودة للوحة الطالب</a>
+    <h1>المواد الدراسية</h1>
+  </header>
+
+  <main class="container">
+
+    <section class="page-heading">
+      <span>بنك الشهادة السودانية</span>
+      <h2>اختر مادتك الدراسية</h2>
+      <p>استعرض المواد والموضوعات والأسئلة المتاحة.</p>
+    </section>
+
+    <div id="loading" class="message">جارٍ تحميل المواد...</div>
+    <div id="errorMessage" class="message error"></div>
+
+    <section id="subjectsSection">
+      <div id="subjectsGrid" class="subjects-grid"></div>
+    </section>
+
+    <section id="contentSection" hidden>
+      <button id="backToSubjects" class="back-btn">← جميع المواد</button>
+      <h2 id="selectedSubjectName"></h2>
+
+      <div id="topicsList" class="topics-list"></div>
+      <div id="questionsList"></div>
+    </section>
+
+  </main>
+
+  <script type="module" src="subjects.js"></script>
+</body>
+</html>
