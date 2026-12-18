@@ -370,12 +370,14 @@ async function renderQuestion(question, number) {
 
     if (saveError) {
   console.error("Save answer error:", saveError);
-  resultMessage.textContent = "تعذر حفظ الإجابة. حاول مرة أخرى.";
+
+  resultMessage.textContent =
+    `خطأ الحفظ: ${saveError.message}`;
+
   submitButton.disabled = false;
   submitButton.textContent = "إعادة المحاولة";
   return;
 }
-
     resultMessage.textContent = "تم حفظ إجابتك بنجاح.";
     submitButton.textContent = "تمت الإجابة";
     submitButton.disabled = true;
