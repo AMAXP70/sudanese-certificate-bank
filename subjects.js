@@ -62,11 +62,21 @@ function showSubscriptionRequired() {
   subjectsGrid.replaceChildren();
 
   const card = createElement("section", "subscription-card");
-  card.style.cssText = `
+
+  // إصلاح عرض البطاقة داخل شبكة المواد
+  card.style.gridColumn = "1 / -1";
+  card.style.justifySelf = "center";
+  card.style.width = "min(100%, 560px)";
+  card.style.maxWidth = "560px";
+
+  card.style.cssText += `
     box-sizing: border-box;
     position: relative;
     overflow: hidden;
-    width: min(100% - 28px, 560px);
+    width: min(100%, 560px);
+    max-width: 560px;
+    grid-column: 1 / -1;
+    justify-self: center;
     margin: 28px auto;
     padding: 30px 22px 32px;
     text-align: center;
@@ -77,10 +87,12 @@ function showSubscriptionRequired() {
       linear-gradient(145deg, #242321 0%, #171716 58%, #101010 100%);
     border: 1px solid #b9913e;
     border-radius: 22px;
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(255, 218, 132, 0.08);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.34),
+                inset 0 0 0 1px rgba(255, 218, 132, 0.08);
   `;
 
   const topLine = createElement("div", "");
+
   topLine.style.cssText = `
     width: 72px;
     height: 3px;
@@ -89,8 +101,8 @@ function showSubscriptionRequired() {
     background: linear-gradient(90deg, transparent, #e0b85e, transparent);
   `;
 
-  const icon = createElement("div", "", "♙");
-  icon.textContent = "🔒";
+  const icon = createElement("div", "", "🔒");
+
   icon.style.cssText = `
     display: grid;
     place-items: center;
@@ -110,6 +122,7 @@ function showSubscriptionRequired() {
     "",
     "الأسئلة متاحة للمشتركين المدفوعين فقط"
   );
+
   heading.style.cssText = `
     max-width: 460px;
     margin: 0 auto 14px;
@@ -120,6 +133,7 @@ function showSubscriptionRequired() {
   `;
 
   const goldRule = createElement("div", "");
+
   goldRule.style.cssText = `
     width: 54px;
     height: 2px;
@@ -133,6 +147,7 @@ function showSubscriptionRequired() {
     "",
     "اشترك الآن لفتح جميع المواد والأسئلة والتدرب على بنك الأسئلة."
   );
+
   description.style.cssText = `
     max-width: 430px;
     margin: 0 auto 24px;
@@ -142,6 +157,7 @@ function showSubscriptionRequired() {
   `;
 
   const price = createElement("div", "", "20,000 SD");
+
   price.style.cssText = `
     display: inline-flex;
     align-items: center;
@@ -151,7 +167,11 @@ function showSubscriptionRequired() {
     margin: 0 auto 24px;
     padding: 12px 24px;
     color: #f2d28a;
-    background: linear-gradient(135deg, rgba(213, 173, 89, 0.12), rgba(213, 173, 89, 0.04));
+    background: linear-gradient(
+      135deg,
+      rgba(213, 173, 89, 0.12),
+      rgba(213, 173, 89, 0.04)
+    );
     border: 1px solid #c49a48;
     border-radius: 999px;
     font-size: clamp(25px, 6vw, 32px);
@@ -164,13 +184,20 @@ function showSubscriptionRequired() {
   const whatsappMessage = encodeURIComponent(
     "السلام عليكم، أرغب في الاشتراك في بنك الشهادة السودانية. أرجو إرسال تفاصيل الاشتراك وطريقة الدفع."
   );
+
   const whatsappUrl =
     `https://wa.me/256765367723?text=${whatsappMessage}`;
 
-  const subscribeButton = createElement("a", "subscribe-gold-btn", "اشترك الآن");
+  const subscribeButton = createElement(
+    "a",
+    "subscribe-gold-btn",
+    "اشترك الآن"
+  );
+
   subscribeButton.href = whatsappUrl;
   subscribeButton.target = "_blank";
   subscribeButton.rel = "noopener noreferrer";
+
   subscribeButton.style.cssText = `
     display: flex;
     align-items: center;
@@ -182,10 +209,17 @@ function showSubscriptionRequired() {
     margin: 0 auto;
     padding: 14px 24px;
     color: #211b10;
-    background: linear-gradient(180deg, #f1d28a 0%, #d4a94f 55%, #b9852e 100%);
+    background: linear-gradient(
+      180deg,
+      #f1d28a 0%,
+      #d4a94f 55%,
+      #b9852e 100%
+    );
     border: 1px solid #f6dfaa;
     border-radius: 14px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42);
     font-size: 19px;
     font-weight: 800;
     text-decoration: none;
@@ -200,7 +234,11 @@ function showSubscriptionRequired() {
   buttonArrow.setAttribute("aria-hidden", "true");
   buttonArrow.style.fontSize = "22px";
 
-  subscribeButton.replaceChildren(buttonIcon, document.createTextNode("اشترك الآن"), buttonArrow);
+  subscribeButton.replaceChildren(
+    buttonIcon,
+    document.createTextNode("اشترك الآن"),
+    buttonArrow
+  );
 
   subscribeButton.addEventListener("mouseenter", () => {
     subscribeButton.style.filter = "brightness(1.08)";
@@ -213,11 +251,17 @@ function showSubscriptionRequired() {
   });
 
   const bottomLine = createElement("div", "");
+
   bottomLine.style.cssText = `
     width: 100%;
     height: 1px;
     margin-top: 28px;
-    background: linear-gradient(90deg, transparent, rgba(213, 173, 89, 0.55), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(213, 173, 89, 0.55),
+      transparent
+    );
   `;
 
   card.append(
@@ -239,38 +283,49 @@ function showSubscriptionRequired() {
 // =====================================
 
 async function checkStudent() {
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
 
   if (error || !user) {
     window.location.replace("login.html");
     return false;
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("id, full_name, role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data: profile, error: profileError } =
+    await supabase
+      .from("profiles")
+      .select("id, full_name, role")
+      .eq("id", user.id)
+      .maybeSingle();
 
-  if (profileError || !profile || profile.role !== "student") {
+  if (
+    profileError ||
+    !profile ||
+    profile.role !== "student"
+  ) {
     window.location.replace("login.html");
     return false;
   }
 
   currentStudent = profile;
 
-  const { data: subscription, error: subscriptionError } = await supabase
-    .from("subscriptions")
-    .select("status, subscription_ends_at")
-    .eq("student_id", user.id)
-    .maybeSingle();
+  const { data: subscription, error: subscriptionError } =
+    await supabase
+      .from("subscriptions")
+      .select("status, subscription_ends_at")
+      .eq("student_id", user.id)
+      .maybeSingle();
 
   if (subscriptionError) {
     console.error("Subscription error:", subscriptionError);
-    throw new Error("تعذر التحقق من حالة الاشتراك. حاول مرة أخرى.");
+
+    throw new Error(
+      "تعذر التحقق من حالة الاشتراك. حاول مرة أخرى."
+    );
   }
 
   const now = Date.now();
+
   const subscriptionEnd = subscription?.subscription_ends_at
     ? new Date(subscription.subscription_ends_at).getTime()
     : 0;
@@ -305,7 +360,10 @@ async function loadSubjects() {
   }
 
   if (!subjects || subjects.length === 0) {
-    showEmpty(subjectsGrid, "لا توجد مواد دراسية متاحة حالياً.");
+    showEmpty(
+      subjectsGrid,
+      "لا توجد مواد دراسية متاحة حالياً."
+    );
     return;
   }
 
@@ -313,6 +371,7 @@ async function loadSubjects() {
 
   subjects.forEach(subject => {
     const card = createElement("article", "subject-card");
+
     card.tabIndex = 0;
     card.setAttribute("role", "button");
 
@@ -322,7 +381,8 @@ async function loadSubjects() {
       createElement(
         "p",
         "",
-        subject.description || "اضغط لاستعراض الموضوعات والأسئلة"
+        subject.description ||
+          "اضغط لاستعراض الموضوعات والأسئلة"
       )
     );
 
@@ -378,6 +438,7 @@ async function openSubject(subject) {
   if (topics && topics.length) {
     topics.forEach(topic => {
       const card = createElement("article", "topic-card");
+
       card.tabIndex = 0;
       card.setAttribute("role", "button");
 
@@ -390,7 +451,10 @@ async function openSubject(subject) {
         )
       );
 
-      card.addEventListener("click", () => loadQuestions(topic.id));
+      card.addEventListener(
+        "click",
+        () => loadQuestions(topic.id)
+      );
 
       card.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
@@ -402,7 +466,10 @@ async function openSubject(subject) {
       topicsList.appendChild(card);
     });
   } else {
-    showEmpty(topicsList, "لا توجد موضوعات مسجلة لهذه المادة.");
+    showEmpty(
+      topicsList,
+      "لا توجد موضوعات مسجلة لهذه المادة."
+    );
   }
 
   await loadQuestions(null);
@@ -555,7 +622,11 @@ async function renderQuestion(question, number) {
 
   if (question.question_type !== "mcq") {
     card.appendChild(
-      createElement("p", "message", "نوع السؤال غير مدعوم حالياً.")
+      createElement(
+        "p",
+        "message",
+        "نوع السؤال غير مدعوم حالياً."
+      )
     );
 
     questionsList.appendChild(card);
@@ -572,7 +643,11 @@ async function renderQuestion(question, number) {
     console.error("Options error:", error);
 
     card.appendChild(
-      createElement("p", "error", "تعذر تحميل خيارات السؤال.")
+      createElement(
+        "p",
+        "error",
+        "تعذر تحميل خيارات السؤال."
+      )
     );
 
     questionsList.appendChild(card);
@@ -581,14 +656,19 @@ async function renderQuestion(question, number) {
 
   if (!options || options.length === 0) {
     card.appendChild(
-      createElement("p", "message", "لا توجد خيارات لهذا السؤال.")
+      createElement(
+        "p",
+        "message",
+        "لا توجد خيارات لهذا السؤال."
+      )
     );
 
     questionsList.appendChild(card);
     return;
   }
 
-  const optionsContainer = createElement("div", "options-container");
+  const optionsContainer =
+    createElement("div", "options-container");
 
   const submitButton = createElement(
     "button",
@@ -658,13 +738,14 @@ async function renderQuestion(question, number) {
     const submittedOption = selectedOption;
 
     try {
-      const { data: result, error: submitError } = await supabase.rpc(
-        "submit_student_answer",
-        {
-          p_question_id: question.id,
-          p_selected_option_id: submittedOption.id
-        }
-      );
+      const { data: result, error: submitError } =
+        await supabase.rpc(
+          "submit_student_answer",
+          {
+            p_question_id: question.id,
+            p_selected_option_id: submittedOption.id
+          }
+        );
 
       if (submitError) {
         throw submitError;
@@ -675,7 +756,9 @@ async function renderQuestion(question, number) {
         typeof result.is_correct !== "boolean" ||
         !result.correct_option_id
       ) {
-        throw new Error("لم تصل نتيجة التصحيح بصورة صحيحة.");
+        throw new Error(
+          "لم تصل نتيجة التصحيح بصورة صحيحة."
+        );
       }
 
       showAnswerResult(
@@ -776,7 +859,9 @@ async function init() {
   } catch (error) {
     console.error("Page initialization error:", error);
     hideLoading();
-    showError(error.message || "حدث خطأ أثناء تشغيل الصفحة.");
+    showError(
+      error.message || "حدث خطأ أثناء تشغيل الصفحة."
+    );
   }
 }
 
