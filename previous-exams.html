@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="auth-checking">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171716">
+  <title>الامتحانات السابقة | بنك الشهادة السودانية</title>
+  <style>html.auth-checking body{visibility:hidden!important}</style>
+  <link rel="stylesheet" href="previous-exams.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="student-dashboard.html" aria-label="العودة إلى لوحة الطالب">
+      <span class="brand-mark">ب</span>
+      <span class="brand-copy">
+        <strong>بنك الشهادة السودانية</strong>
+        <small>SUDANESE CERTIFICATE BANK</small>
+      </span>
+    </a>
+    <a class="back-link" href="student-dashboard.html">العودة للوحة الطالب</a>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <span class="eyebrow">بنك الشهادة السودانية</span>
+      <h1>الامتحانات السابقة</h1>
+      <p>تدرّب على امتحانات السنوات الماضية واستعد بثقة.</p>
+    </section>
+
+    <section class="toolbar" aria-label="البحث والتصفية">
+      <label class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="ابحث باسم الامتحان أو السنة..." autocomplete="off">
+      </label>
+      <select id="subjectFilter" aria-label="تصفية حسب المادة">
+        <option value="">كل المواد</option>
+      </select>
+    </section>
+
+    <div id="statusMessage" class="status-message" role="status">جارٍ تحميل الامتحانات السابقة...</div>
+    <section id="examsGrid" class="exams-grid" aria-live="polite"></section>
+
+    <footer class="page-footer">بنك الشهادة السودانية © <span id="currentYear"></span></footer>
+  </main>
+
+  <script type="module" src="previous-exams.js"></script>
+</body>
+</html>
