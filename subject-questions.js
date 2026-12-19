@@ -109,8 +109,13 @@ async function getFilteredQuestions() {
     .in("question_id", ids)
     .order("display_order", { ascending: true });
 
-  if (optionsError) throw new Error("تعذر تحميل اختيارات الأسئلة.");
-
+  
+if (optionsError) {
+  console.error("Question options error:", optionsError);
+  throw new Error(
+    `تعذر تحميل الخيارات: ${optionsError.message} | Code: ${optionsError.code || "غير متوفر"}`
+  );
+}
   const grouped = new Map();
   (options || []).forEach(option => {
     if (!grouped.has(option.question_id)) grouped.set(option.question_id, []);
