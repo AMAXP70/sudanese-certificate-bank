@@ -1,3 +1,4 @@
+
 import { supabase } from "./supabase.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -332,5 +333,63 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
   });
+
+  // =====================================
+  // HOMEPAGE ANNOUNCEMENTS
+  // =====================================
+
+  async function loadHomepageAnnouncement() {
+
+    const section = document.getElementById("announcementsSection");
+    const titleElement = document.getElementById("announcementTitle");
+    const textElement = document.getElementById("announcementText");
+    const closeButton = document.getElementById("announcementClose");
+
+    if (!section || !titleElement || !textElement) return;
+
+    try {
+
+      const { data, error } = await supabase
+        .from("announcements")
+        .select("title, content")
+        .eq("is_active", true)
+        .limit(1);
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data || data.length === 0) {
+        section.hidden = true;
+        return;
+      }
+
+      const announcement = data[0];
+
+      titleElement.textContent =
+        announcement.title || "إعلان مهم";
+
+      textElement.textContent =
+        announcement.content || "";
+
+      section.hidden = false;
+
+      if (closeButton) {
+        closeButton.onclick = () => {
+          section.hidden = true;
+        };
+      }
+
+    } catch (error) {
+
+      console.error("Announcement loading error:", error);
+
+      section.hidden = true;
+
+    }
+  }
+
+  // تحميل إعلان الصفحة الرئيسية
+  loadHomepageAnnouncement();
 
 });
