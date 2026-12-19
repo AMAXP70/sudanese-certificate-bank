@@ -730,6 +730,32 @@ const MODERATOR_PERMISSION_SECTIONS = [
 
 let editingModeratorOriginalPermissions = [];
 
+// فتح نافذة إضافة مشرف جديد
+$("addModeratorBtn")?.addEventListener("click", () => {
+  resetForm("moderatorForm", "moderatorId");
+
+  editingModeratorOriginalPermissions = [];
+
+  const nameInput = $("moderatorName");
+  const emailInput = $("moderatorEmail");
+
+  if (nameInput) {
+    nameInput.readOnly = false;
+    nameInput.value = "";
+  }
+
+  if (emailInput) {
+    emailInput.readOnly = false;
+    emailInput.value = "";
+  }
+
+  renderModeratorPermissionSections();
+
+  setModeratorPermissionSelections([]);
+
+  openModal("moderatorModal");
+});
+
 function normalizeModeratorPermissions(permissions) {
   if (!Array.isArray(permissions)) return [];
 
