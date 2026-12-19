@@ -642,13 +642,20 @@ async function renderQuestion(question, number) {
   if (error) {
     console.error("Options error:", error);
 
-    card.appendChild(
-      createElement(
-        "p",
-        "error",
-        "تعذر تحميل خيارات السؤال."
-      )
-    );
+    const errorDetails = [
+  error.message,
+  error.code ? `Code: ${error.code}` : "",
+  error.details || "",
+  error.hint || ""
+].filter(Boolean).join(" | ");
+
+card.appendChild(
+  createElement(
+    "p",
+    "error",
+    `تعذر تحميل خيارات السؤال: ${errorDetails}`
+  )
+);
 
     questionsList.appendChild(card);
     return;
