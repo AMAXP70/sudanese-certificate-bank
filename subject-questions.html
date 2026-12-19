@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111311">
+  <title>أسئلة المادة | بنك الشهادة السودانية</title>
+  <link rel="stylesheet" href="./question-bank.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./dashboard.html">
+        <span class="brand-mark">ب</span>
+        <span><strong>بنك الشهادة السودانية</strong><small>التدريب حسب المادة</small></span>
+      </a>
+      <a class="back-link" href="./question-bank.html"><span aria-hidden="true">→</span> كل المواد</a>
+    </header>
+
+    <main class="main-content">
+      <section class="welcome subject-welcome">
+        <div>
+          <p class="eyebrow">صفحة المادة</p>
+          <h1 id="subject-title">جارٍ تحميل المادة...</h1>
+          <p id="subject-description" class="welcome-copy">اختر إعدادات التدريب ثم ابدأ الحل مباشرة.</p>
+        </div>
+        <div class="welcome-symbol" aria-hidden="true">✦</div>
+      </section>
+
+      <div id="page-message" class="notice" role="status" aria-live="polite">جارٍ التحقق من صلاحية الدخول...</div>
+
+      <section id="setup-panel" class="setup-panel" hidden>
+        <div class="setup-heading">
+          <span class="section-kicker">إعداد التدريب</span>
+          <h2>كيف تريد أن تتدرّب؟</h2>
+          <p>اختر الموضوع ومستوى الصعوبة، ثم ابدأ الحل.</p>
+        </div>
+
+        <div class="setup-fields">
+          <label class="select-wrap">
+            <span>الموضوع</span>
+            <select id="topic-filter">
+              <option value="">كل موضوعات المادة</option>
+            </select>
+          </label>
+          <label class="select-wrap">
+            <span>مستوى الصعوبة</span>
+            <select id="difficulty-filter">
+              <option value="">كل المستويات</option>
+              <option value="easy">سهل</option>
+              <option value="medium">متوسط</option>
+              <option value="hard">صعب</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="start-row">
+          <p id="available-count">سيتم تحميل عدد الأسئلة بعد اختيار الإعدادات.</p>
+          <button id="start-button" class="primary-button" type="button">ابدأ الحل الآن <span>←</span></button>
+        </div>
+      </section>
+
+      <section id="practice-panel" class="practice-panel" hidden>
+        <div class="practice-heading">
+          <div>
+            <span class="section-kicker">جلسة التدريب</span>
+            <h2 id="practice-title">أسئلة المادة</h2>
+            <p id="practice-subtitle">اختر الإجابة الصحيحة.</p>
+          </div>
+          <div id="question-counter" class="question-counter">السؤال 1 من 1</div>
+        </div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+
+        <article class="question-card">
+          <div class="question-meta">
+            <span id="question-topic" class="topic-chip">الموضوع</span>
+            <span id="question-difficulty" class="difficulty-chip">متوسط</span>
+            <button id="save-question" class="save-button" type="button" aria-pressed="false">☆ حفظ السؤال</button>
+          </div>
+          <h3 id="question-text"></h3>
+          <div id="options-list" class="options-list"></div>
+          <div id="answer-feedback" class="answer-feedback" hidden aria-live="polite"></div>
+          <div class="question-actions">
+            <button id="next-question" class="primary-button" type="button" disabled>السؤال التالي ←</button>
+            <button id="finish-button" class="text-button" type="button">إنهاء التدريب</button>
+          </div>
+        </article>
+      </section>
+
+      <section id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon">✧</div>
+        <h3>لا توجد أسئلة مطابقة حالياً</h3>
+        <p>لم تتم إضافة أسئلة لهذا الاختيار بعد. غيّر الموضوع أو مستوى الصعوبة، أو ارجع لاحقاً.</p>
+        <button id="change-settings" class="primary-button" type="button">تغيير إعدادات التدريب</button>
+      </section>
+
+      <section id="completion-state" class="empty-state" hidden>
+        <div class="empty-icon">✦</div>
+        <h3>أكملت جلسة التدريب</h3>
+        <p id="completion-summary">أحسنت! يمكنك بدء جلسة جديدة بإعدادات مختلفة.</p>
+        <button id="new-session" class="primary-button" type="button">جلسة تدريب جديدة</button>
+      </section>
+    </main>
+    <footer class="footer">بنك الشهادة السودانية <span>•</span> تعلّم بثقة، وتقدّم باستمرار</footer>
+  </div>
+  <script type="module" src="./subject-questions.js"></script>
+</body>
+</html>

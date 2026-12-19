@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111311">
+  <title>المواد الدراسية | بنك الشهادة السودانية</title>
+  <link rel="stylesheet" href="./question-bank.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./dashboard.html">
+        <span class="brand-mark">ب</span>
+        <span><strong>بنك الشهادة السودانية</strong><small>بنك الأسئلة التفاعلي</small></span>
+      </a>
+      <a class="back-link" href="./dashboard.html"><span aria-hidden="true">→</span> لوحة الطالب</a>
+    </header>
+    <main class="main-content">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">مساحة التعلّم والتدريب</p>
+          <h1>بنك الأسئلة</h1>
+          <p class="welcome-copy">اختر المادة التي تريد التدريب عليها، وستنتقل إلى صفحة مخصصة لها.</p>
+        </div>
+        <div class="welcome-symbol" aria-hidden="true">✦</div>
+      </section>
+      <div id="page-message" class="notice" role="status" aria-live="polite">جارٍ التحقق من صلاحية الدخول...</div>
+      <section id="bank-content" class="bank-content" hidden>
+        <div class="toolbar-title">
+          <span class="section-kicker">المواد المتاحة</span>
+          <h2>اختر مادتك</h2>
+        </div>
+        <div id="subjects-grid" class="subjects-grid"></div>
+      </section>
+    </main>
+    <footer class="footer">بنك الشهادة السودانية <span>•</span> تعلّم بثقة، وتقدّم باستمرار</footer>
+  </div>
+  <script type="module" src="./question-bank.js"></script>
+</body>
+</html>
