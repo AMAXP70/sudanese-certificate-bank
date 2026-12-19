@@ -1714,3 +1714,188 @@ animation: none !important;
   }
 
 }
+
+
+/* =========================================
+   PREMIUM SUBSCRIPTIONS - FINAL DESIGN
+========================================= */
+
+.subscription-grid {
+  max-width: 900px;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.subscription-card {
+  min-height: 100%;
+  padding: 36px 27px 28px;
+  text-align: right;
+  align-items: stretch;
+  border-radius: 17px;
+}
+
+.subscription-card:hover {
+  transform: translateY(-6px);
+}
+
+.subscription-premium {
+  border-color: rgba(231,184,79,.6);
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(231,184,79,.13),
+      transparent 48%
+    ),
+    linear-gradient(145deg,#303438,#202326);
+}
+
+.subscription-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin: 0 0 17px;
+  border-radius: 15px;
+  background: rgba(231,184,79,.1);
+  border: 1px solid rgba(231,184,79,.25);
+  color: var(--gold);
+}
+
+.subscription-icon svg {
+  width: 29px;
+  height: 29px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.subscription-card h3 {
+  margin: 8px 0 12px;
+}
+
+.subscription-price {
+  justify-content: flex-start;
+  min-height: 48px;
+  gap: 8px;
+}
+
+.subscription-price strong {
+  font-size: 30px;
+}
+
+.subscription-description {
+  text-align: right;
+  max-width: none;
+  min-height: 48px;
+  margin-top: 8px;
+}
+
+.subscription-divider {
+  margin: 19px 0;
+  background: rgba(231,184,79,.16);
+}
+
+/* BENEFITS LIST */
+
+.subscription-benefits {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 25px;
+}
+
+.subscription-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: #deded8;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.9;
+  text-align: right;
+}
+
+.benefit-check {
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  display: grid;
+  place-items: center;
+  margin-top: 3px;
+  color: var(--gold);
+  background: rgba(231,184,79,.1);
+  border: 1px solid rgba(231,184,79,.2);
+  border-radius: 50%;
+}
+
+.benefit-check svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.subscription-button {
+  width: 100%;
+  max-width: none;
+  margin-top: auto;
+  min-height: 49px;
+  border-radius: 10px;
+}
+
+.subscription-premium .subscription-button {
+  box-shadow: 0 8px 24px rgba(231,184,79,.15);
+}
+
+.subscription-ribbon {
+  z-index: 2;
+}
+
+.subscription-note {
+  display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .subscription-grid {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+    gap: 18px;
+  }
+
+  .subscription-card {
+    padding: 29px 21px 25px;
+  }
+
+  .subscription-benefits {
+    gap: 12px;
+  }
+
+  .subscription-benefits li {
+    font-size: 11px;
+  }
+
+  .subscription-price strong {
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 380px) {
+  .subscription-card {
+    padding-right: 17px;
+    padding-left: 17px;
+  }
+
+  .subscription-benefits li {
+    font-size: 10px;
+  }
+}
