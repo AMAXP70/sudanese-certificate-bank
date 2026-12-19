@@ -9,6 +9,7 @@ const authForm = document.getElementById("authForm");
 
 const loginTab = document.getElementById("loginTab");
 const signupTab = document.getElementById("signupTab");
+const authTabs = document.querySelector(".auth-tabs");
 
 const authTitle = document.getElementById("authTitle");
 const authDescription = document.getElementById("authDescription");
@@ -28,6 +29,8 @@ const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const confirmPasswordInput =
   document.getElementById("confirmPassword");
+
+const emailGroup = emailInput.closest(".form-group");
 
 const authButton = document.getElementById("authButton");
 const authMessage = document.getElementById("authMessage");
@@ -59,8 +62,8 @@ function switchMode(mode) {
 
   const isSignup = mode === "signup";
 
-  loginTab.classList.toggle("active", !isSignup);
-  signupTab.classList.toggle("active", isSignup);
+  if (authTabs) authTabs.hidden = false;
+  if (emailGroup) emailGroup.hidden = false;
 
   nameGroup.hidden = !isSignup;
   confirmPasswordGroup.hidden = !isSignup;
@@ -93,6 +96,117 @@ loginTab.addEventListener("click", () => switchMode("login"));
 signupTab.addEventListener("click", () => switchMode("signup"));
 
 // =====================================
+// MODERATOR INVITATION MODE
+// =====================================
+
+function isInvitationCallback() {
+  const hashParams = new URLSearchParams(
+    window.location.hash.replace(/^#/, "")
+  );
+
+  const queryParams = new URLSearchParams(
+    window.location.search
+  );
+
+  return (
+    hashParams.get("type") === "invite" ||
+    queryParams.get("type") === "invite"
+  );
+}
+
+function activateInvitationMode(user) {
+  currentMode = "invite";
+
+  clearMessage();
+
+  if (authTabs) authTabs.hidden = true;
+  if (emailGroup) emailGroup.hidden = true;
+
+  nameGroup.hidden = true;
+  confirmPasswordGroup.hidden = false;
+
+  if (forgotPasswordGroup) {
+    forgotPasswordGroup.hidden = true;
+  }
+
+  fullNameInput.required = false;
+  confirmPasswordInput.required = true;
+
+  emailInput.value = user.email || "";
+
+  passwordInput.value = "";
+  confirmPasswordInput.value = "";
+
+  passwordInput.autocomplete = "new-password";
+
+  const passwordLabel = document.querySelector(
+    'label[for="password"]'
+  );
+
+  if (passwordLabel) {
+    passwordLabel.textContent = "كلمة المرور الجديدة";
+  }
+
+  authTitle.textContent = "إكمال دعوة المشرف";
+
+  authDescription.textContent =
+    "اختر كلمة مرور جديدة لإكمال تفعيل حسابك.";
+
+  authButton.textContent = "تفعيل الحساب";
+}
+
+// =====================================
+// COMPLETE MODERATOR INVITATION
+// =====================================
+
+async function completeInvitation() {
+  const password = passwordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+
+  if (!password || !confirmPassword) {
+    throw new Error("يرجى إدخال كلمة المرور وتأكيدها.");
+  }
+
+  if (password.length < 8) {
+    throw new Error("كلمة المرور يجب ألا تقل عن 8 أحرف.");
+  }
+
+  if (password !== confirmPassword) {
+    throw new Error("كلمتا المرور غير متطابقتين.");
+  }
+
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    throw new Error(
+      "جلسة الدعوة غير صالحة أو انتهت صلاحيتها. اطلب من الإدارة إرسال دعوة جديدة."
+    );
+  }
+
+  const { data, error } = await supabase.auth.updateUser({
+    password
+  });
+
+  if (error) {
+    throw new Error(
+      error.message || "تعذر تفعيل الحساب."
+    );
+  }
+
+  if (!data.user) {
+    throw new Error("تعذر التحقق من حساب المشرف.");
+  }
+
+  showMessage(
+    "تم تفعيل كلمة المرور بنجاح. جارٍ فتح لوحة المشرف...",
+    "success"
+  );
+
+  await redirectByRole(data.user);
+}
+
+// =====================================
 // PASSWORD RECOVERY
 // =====================================
 
@@ -104,9 +218,7 @@ if (forgotPasswordLink) {
     const email = emailInput.value.trim().toLowerCase();
 
     if (!email) {
-      showMessage(
-        "يرجى إدخال البريد الإلكتروني أولاً."
-      );
+      showMessage("يرجى إدخال البريد الإلكتروني أولاً.");
       emailInput.focus();
       return;
     }
@@ -117,12 +229,11 @@ if (forgotPasswordLink) {
     try {
       const { error } =
         await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password.html`
+          redirectTo:
+            `${window.location.origin}/reset-password.html`
         });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       showMessage(
         "إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. تحقق من صندوق الوارد والبريد غير المرغوب فيه.",
@@ -133,7 +244,7 @@ if (forgotPasswordLink) {
       console.error("Password recovery error:", error);
 
       showMessage(
-        error.message || "تعذر إرسال رسالة الاستعادة. حاول مرة أخرى."
+        error.message || "تعذر إرسال رسالة الاستعادة."
       );
 
     } finally {
@@ -209,16 +320,21 @@ async function login() {
   const password = passwordInput.value;
 
   if (!email || !password) {
-    throw new Error("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+    throw new Error(
+      "يرجى إدخال البريد الإلكتروني وكلمة المرور."
+    );
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { data, error } =
+    await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
 
   if (error) {
-    throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+    throw new Error(
+      "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+    );
   }
 
   if (!data.user) {
@@ -229,7 +345,7 @@ async function login() {
 }
 
 // =====================================
-// SIGNUP
+// STUDENT SIGNUP
 // =====================================
 
 async function signup() {
@@ -260,9 +376,7 @@ async function signup() {
     }
   });
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
   if (!data.user) {
     throw new Error("تعذر إنشاء الحساب.");
@@ -315,34 +429,68 @@ authForm.addEventListener("submit", async (event) => {
   authButton.disabled = true;
 
   authButton.textContent =
-    currentMode === "signup"
-      ? "جارٍ إنشاء الحساب..."
-      : "جارٍ تسجيل الدخول...";
+    currentMode === "invite"
+      ? "جارٍ تفعيل الحساب..."
+      : currentMode === "signup"
+        ? "جارٍ إنشاء الحساب..."
+        : "جارٍ تسجيل الدخول...";
 
   try {
-    if (currentMode === "signup") {
+    if (currentMode === "invite") {
+      await completeInvitation();
+    } else if (currentMode === "signup") {
       await signup();
     } else {
       await login();
     }
+
   } catch (error) {
     console.error("Authentication error:", error);
 
     showMessage(
       error.message || "حدث خطأ غير متوقع."
     );
+
   } finally {
     authButton.disabled = false;
 
     authButton.textContent =
-      currentMode === "signup"
-        ? "إنشاء الحساب"
-        : "تسجيل الدخول";
+      currentMode === "invite"
+        ? "تفعيل الحساب"
+        : currentMode === "signup"
+          ? "إنشاء الحساب"
+          : "تسجيل الدخول";
   }
 });
 
 // =====================================
-// INITIAL MODE
+// INITIALIZATION
 // =====================================
 
 switchMode("login");
+
+async function initializeAuthPage() {
+  if (!isInvitationCallback()) return;
+
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error || !data.session) {
+      showMessage(
+        "رابط الدعوة غير صالح أو انتهت صلاحيته. يرجى طلب دعوة جديدة من الإدارة."
+      );
+      return;
+    }
+
+    activateInvitationMode(data.session.user);
+
+  } catch (error) {
+    console.error("Invitation initialization error:", error);
+
+    showMessage(
+      "تعذر فتح دعوة المشرف. يرجى المحاولة مرة أخرى."
+    );
+  }
+}
+
+initializeAuthPage();
