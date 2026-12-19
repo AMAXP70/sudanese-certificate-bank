@@ -338,56 +338,59 @@ document.addEventListener("DOMContentLoaded", async () => {
   // HOMEPAGE ANNOUNCEMENTS
   // =====================================
 
-  async function loadHomepageAnnouncement() {
 
-    const section = document.getElementById("announcementsSection");
-    const titleElement = document.getElementById("announcementTitle");
-    const textElement = document.getElementById("announcementText");
-    const closeButton = document.getElementById("announcementClose");
+async function loadHomepageAnnouncement() {
 
-    if (!section || !titleElement || !textElement) return;
+  const section = document.getElementById("announcementsSection");
+  const titleElement = document.getElementById("announcementTitle");
+  const textElement = document.getElementById("announcementText");
+  const closeButton = document.getElementById("announcementClose");
 
-    try {
+  console.log("Announcement section:", section);
 
-      const { data, error } = await supabase
-        .from("announcements")
-        .select("title, content")
-        .eq("is_active", true)
-        .limit(1);
-
-      if (error) {
-        throw error;
-      }
-
-      if (!data || data.length === 0) {
-        section.hidden = true;
-        return;
-      }
-
-      const announcement = data[0];
-
-      titleElement.textContent =
-        announcement.title || "إعلان مهم";
-
-      textElement.textContent =
-        announcement.content || "";
-
-      section.hidden = false;
-
-      if (closeButton) {
-        closeButton.onclick = () => {
-          section.hidden = true;
-        };
-      }
-
-    } catch (error) {
-
-      console.error("Announcement loading error:", error);
-
-      section.hidden = true;
-
-    }
+  if (!section || !titleElement || !textElement) {
+    console.error("Announcement HTML elements are missing.");
+    return;
   }
+
+  try {
+
+    const { data, error } = await supabase
+      .from("announcements")
+      .select("title, content, is_active")
+      .eq("is_active", true);
+
+    console.log("Announcements response:", data);
+    console.log("Announcements error:", error);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      console.warn("No active announcements found.");
+      section.hidden = true;
+      return;
+    }
+
+    const announcement = data[0];
+
+    titleElement.textContent = announcement.title || "إعلان مهم";
+    textElement.textContent = announcement.content || "";
+
+    section.hidden = false;
+
+    if (closeButton) {
+      closeButton.onclick = () => {
+        section.hidden = true;
+      };
+    }
+
+  } catch (error) {
+
+    console.error("Announcement loading error:", error);
+    section.hidden = true;
+
+  }
+}
 
   // تحميل إعلان الصفحة الرئيسية
   loadHomepageAnnouncement();
