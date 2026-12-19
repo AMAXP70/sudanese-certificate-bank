@@ -35,7 +35,22 @@ const emailGroup = emailInput.closest(".form-group");
 const authButton = document.getElementById("authButton");
 const authMessage = document.getElementById("authMessage");
 
+// Resend confirmation elements
+const resendConfirmationGroup =
+  document.getElementById("resendConfirmationGroup");
+
+const resendConfirmationButton =
+  document.getElementById("resendConfirmationButton");
+
 let currentMode = "login";
+
+// =====================================
+// RESEND CONFIRMATION VARIABLES
+// =====================================
+
+let pendingConfirmationEmail = "";
+let resendCooldown = 0;
+let resendTimer = null;
 
 // =====================================
 // MESSAGES
@@ -53,12 +68,126 @@ function clearMessage() {
 }
 
 // =====================================
+// RESEND CONFIRMATION HELPERS
+// =====================================
+
+function hideResendConfirmation() {
+  if (resendConfirmationGroup) {
+    resendConfirmationGroup.hidden = true;
+  }
+}
+
+function showResendConfirmation() {
+  if (!resendConfirmationGroup || !resendConfirmationButton) {
+    console.error(
+      "Resend confirmation button elements were not found in login.html."
+    );
+    return;
+  }
+
+  resendConfirmationGroup.hidden = false;
+  resendConfirmationButton.disabled = resendCooldown > 0;
+
+  if (resendCooldown > 0) {
+    resendConfirmationButton.textContent =
+      `إعادة الإرسال بعد ${resendCooldown} ثانية`;
+  } else {
+    resendConfirmationButton.textContent =
+      "إعادة إرسال رسالة التأكيد";
+  }
+}
+
+function startResendCooldown() {
+  if (resendTimer) {
+    clearInterval(resendTimer);
+  }
+
+  resendCooldown = 60;
+
+  showResendConfirmation();
+
+  resendTimer = setInterval(() => {
+    resendCooldown--;
+
+    if (resendCooldown <= 0) {
+      clearInterval(resendTimer);
+      resendTimer = null;
+      resendCooldown = 0;
+
+      if (resendConfirmationButton) {
+        resendConfirmationButton.disabled = false;
+        resendConfirmationButton.textContent =
+          "إعادة إرسال رسالة التأكيد";
+      }
+
+      return;
+    }
+
+    if (resendConfirmationButton) {
+      resendConfirmationButton.textContent =
+        `إعادة الإرسال بعد ${resendCooldown} ثانية`;
+    }
+  }, 1000);
+}
+
+// =====================================
+// RESEND CONFIRMATION EMAIL
+// =====================================
+
+if (resendConfirmationButton) {
+  resendConfirmationButton.addEventListener("click", async () => {
+    if (!pendingConfirmationEmail) {
+      showMessage(
+        "لم يتم العثور على البريد الإلكتروني. يرجى إنشاء الحساب مرة أخرى أو تسجيل الدخول.",
+        "error"
+      );
+      return;
+    }
+
+    if (resendCooldown > 0) {
+      return;
+    }
+
+    resendConfirmationButton.disabled = true;
+    resendConfirmationButton.textContent = "جارٍ إرسال الرسالة...";
+
+    // Start cooldown to prevent repeated requests
+    startResendCooldown();
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: pendingConfirmationEmail
+      });
+
+      if (error) throw error;
+
+      showMessage(
+        "تم طلب إعادة إرسال رسالة التأكيد بنجاح. تحقق من صندوق الوارد ومجلد Spam / Junk.",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("Resend confirmation error:", error);
+
+      showMessage(
+        error.message ||
+          "تعذر إعادة إرسال رسالة التأكيد. يرجى المحاولة لاحقاً.",
+        "error"
+      );
+    }
+  });
+}
+
+// =====================================
 // SWITCH AUTH MODE
 // =====================================
 
 function switchMode(mode) {
   currentMode = mode;
   clearMessage();
+
+  hideResendConfirmation();
 
   const isSignup = mode === "signup";
 
@@ -118,6 +247,7 @@ function activateInvitationMode(user) {
   currentMode = "invite";
 
   clearMessage();
+  hideResendConfirmation();
 
   if (authTabs) authTabs.hidden = true;
   if (emailGroup) emailGroup.hidden = true;
@@ -383,13 +513,21 @@ async function signup() {
   }
 
   if (!data.session) {
+    // Keep the email for the resend button
+    pendingConfirmationEmail = email;
+
     authForm.reset();
     switchMode("login");
 
+    // Restore email so the student can log in later
+    emailInput.value = pendingConfirmationEmail;
+
     showMessage(
-  "تم إنشاء حسابك بنجاح! أرسلنا رسالة تأكيد إلى بريدك الإلكتروني. لم تجدها؟ تحقق من مجلد Spam / Junk (البريد غير المرغوب فيه).",
-  "success"
-);
+      "تم إنشاء حسابك بنجاح! أرسلنا رسالة تأكيد إلى بريدك الإلكتروني. لم تجدها؟ تحقق من مجلد Spam / Junk (البريد غير المرغوب فيه).",
+      "success"
+    );
+
+    showResendConfirmation();
 
     return;
   }
